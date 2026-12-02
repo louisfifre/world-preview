@@ -4,7 +4,7 @@
 
 An engine that makes the maps of a Minecraft world from the game's own worldgen, without generating the world. Give it a seed, a Fabric modpack with [Tectonic](https://modrinth.com/mod/tectonic), and the Tectonic values to try: it starts a throwaway dedicated server with that pack and a small mod of its own, asks the generator what it would build on a grid, and writes the answer as files in a folder.
 
-It draws nothing. Outpost Tools, its maintainer's launcher (a repository of its own), is its interface: it runs this engine and draws the maps. Anyone else can run the engine alone and read its files, to build another interface or to measure worlds.
+It draws nothing. Outpost Tools, a launcher in a repository of its own, is its interface: it runs this engine and draws the maps. Anyone else can run the engine alone and read its files, to build another interface or to measure worlds.
 
 > **Personal project.** Windows only. The run is driven by a small Rust program, `world-preview.exe`, which another Rust program can also call as a library.
 
@@ -36,7 +36,7 @@ The pictures below are maps drawn from the engine's files by its former page, be
 ## Running it
 
 ```powershell
-driver/target/release/world-preview.exe --pack D:\path\to\my-pack --dir D:\path\to\work --seed cap-1 --tectonic vertical_scale=1.2
+driver/target/release/world-preview.exe --pack C:\Code\my-pack --dir C:\Code\preview-work --seed cap-1 --tectonic vertical_scale=1.2
 ```
 
 | Flag | What it is |
@@ -113,7 +113,7 @@ Most of the first sketch's wait is the server start. A seed run for the first ti
 
 | Path | What it holds |
 | --- | --- |
-| `mod/` | The Fabric mod that samples the generator, one Gradle build; its six classes sit flat in `mod/src`. |
+| `mod/` | The Fabric mod that samples the generator, one Gradle build; its classes sit flat in `mod/src`. |
 | `driver/` | The driver, in Rust: one run, from the pack to the out folder. A program (`world-preview.exe`) and a library (`world_preview::run`). |
 | `scripts/serve.ps1`, `page/preview.html` | The former page and its local server, kept only while Outpost Tools' page launcher still shows them in a frame. Not part of the engine; they go once that launcher stops calling them. |
 | `docs/setup.md` | How a run works, pass by pass. |

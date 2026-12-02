@@ -1,4 +1,4 @@
-//! The command line of the driver: hand-parsed, because it is a dozen flags.
+//! The command line of the driver.
 
 use crate::{Error, Options, Result};
 use serde_json::Value;

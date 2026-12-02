@@ -1,5 +1,3 @@
-//! world-preview command line: one run of the engine.
-
 use std::process::ExitCode;
 use world_preview::args::{self, Parsed};
 
@@ -21,7 +19,6 @@ fn drive() -> world_preview::Result<()> {
         }
         Parsed::Run { options, repo } => (options, repo),
     };
-    // The executable sits inside the repository (driver/target/release), so the repository is found from it.
     let exe_dir = std::env::current_exe().ok().and_then(|exe| exe.parent().map(|p| p.to_path_buf()));
     options.repo = match repo.or_else(|| exe_dir.and_then(|dir| world_preview::find_repo_root(&dir))) {
         Some(repo) => repo,

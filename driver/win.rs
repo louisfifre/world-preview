@@ -1,6 +1,3 @@
-//! The two Windows facilities the driver leans on: a job object that kills what it holds when the
-//! driver goes away, and the machine-wide lock between runs.
-
 use crate::{Error, Result, STOPPED};
 use std::os::windows::io::{AsRawHandle, RawHandle};
 use std::process::Child;
@@ -13,8 +10,6 @@ use windows_sys::Win32::System::JobObjects::{
 };
 use windows_sys::Win32::System::Threading::{CreateMutexW, ReleaseMutex, WaitForSingleObject};
 
-/// Windows ends every process of the job when the last handle to it closes, and that happens when
-/// this driver dies too, however it dies. So a server never outlives the program that started it.
 pub struct KillOnCloseJob(HANDLE);
 
 impl KillOnCloseJob {
@@ -55,13 +50,10 @@ impl Drop for KillOnCloseJob {
     }
 }
 
-/// One run at a time on this machine, and it is the same lock the PowerShell script took
-/// (same name), so the two never overlap. Must be released on the thread that took it.
+// A mutex must be released on the thread that took it.
 pub struct RunLock(HANDLE);
 
 impl RunLock {
-    /// Waits for the lock; a run that is waiting must still be able to be stopped, so the wait is
-    /// short turns that look at `stop` between them.
     pub fn acquire(name: &str, stop: Option<&AtomicBool>) -> Result<Self> {
         let wide: Vec<u16> = name.encode_utf16().chain(Some(0)).collect();
         unsafe {
@@ -69,7 +61,7 @@ impl RunLock {
             if handle.is_null() {
                 return Err(Error::new("Could not create the lock that serialises runs."));
             }
-            // A run killed while it held the lock leaves the mutex abandoned. The lock is ours all the same.
+            // A run killed while it held the lock leaves the mutex abandoned; the lock is still ours.
             loop {
                 match WaitForSingleObject(handle, 100) {
                     WAIT_OBJECT_0 | WAIT_ABANDONED => return Ok(Self(handle)),
@@ -109,7 +101,6 @@ mod tests {
         let name = format!("world-preview-test-lock-{}", std::process::id());
         let (held, release) = std::sync::mpsc::channel::<()>();
         let (taken, wait_taken) = std::sync::mpsc::channel::<()>();
-        // The lock belongs to the thread that took it, so that thread also lets it go.
         let holder = {
             let name = name.clone();
             std::thread::spawn(move || {
@@ -131,7 +122,6 @@ mod tests {
         assert!(started.elapsed() < Duration::from_secs(5));
         held.send(()).unwrap();
         holder.join().unwrap();
-        // Once the holder is gone the lock is free again.
         assert!(RunLock::acquire(&name, None).is_ok());
     }
 }

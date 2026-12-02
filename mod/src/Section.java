@@ -22,25 +22,9 @@ import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
 import net.minecraft.world.level.levelgen.densityfunction.DensityVolume;
 import net.minecraft.world.level.levelgen.densityfunction.ScopedDensityBuffer;
 
-/**
- * Vertical cuts through the ground, from the bottom of the world to its top, one block per cell.
- *
- * <p>A cut runs from west to east across the whole sampled square, from its west edge to its east
- * edge, so a cut shows every place the map shows along its line. Each of its cells is what the generator's density and aquifers
- * give before anything else touches the chunk: rock, air, water or lava. So the noise caves and the
- * underground lakes are there; what later steps of a real chunk add is not (the top layers of earth
- * or sand, carved ravines, ores, trees). Like the map, it reads the generator only: no chunk is
- * generated.
- *
- * <p>The cuts are chosen on the map just sampled, among lines drawn at random from the seed: those
- * that cross the most different ground win, a high point, some sea and some level land. Output:
- * {@code section-<n>.bin}, one byte per cell, row by row from the top of the world down, then
- * {@code section.json}, which lists them.
- */
 final class Section {
 	private static final int CUTS = 4;
 	private static final int CANDIDATES = 400;
-	/** Columns sampled with one noise chunk. */
 	private static final int TILE = 16;
 
 	static final byte AIR = 0, ROCK = 1, WATER = 2, LAVA = 3;
@@ -48,7 +32,6 @@ final class Section {
 	private Section() {
 	}
 
-	/** A row of the grid and how varied the ground along it is. */
 	private record Line(int row, double score) {
 	}
 
@@ -77,19 +60,11 @@ final class Section {
 		json.addProperty("minY", noise.minY());
 		json.addProperty("seaLevel", sea);
 		json.add("cuts", cuts);
-		// Written last: its presence tells the caller the cuts are complete.
 		OutFile.write(out.resolve("section.json"), new GsonBuilder().setPrettyPrinting().create().toJson(json));
 		WorldPreview.LOG.info("World preview (section): {} cuts of {} blocks, {} ms", cuts.size(), length,
 				(System.nanoTime() - started) / 1_000_000);
 	}
 
-	/**
-	 * The lines worth cutting. A cut is there to show how the underground follows the ground, so a
-	 * line scores by how high it climbs above the sea, and more when it also crosses some sea and some
-	 * level land. The draw depends on the seed alone: the same seed gives the same lines, so two runs
-	 * with other values are compared on the same places. A line spans the whole square, so only its
-	 * row is drawn.
-	 */
 	private static List<Line> choose(Sampler.Grid grid, int sea, long seed) {
 		int n = grid.samples();
 		short[] heights = grid.heights();
@@ -114,7 +89,6 @@ final class Section {
 			lines.add(new Line(row, score));
 		}
 		lines.sort((a, b) -> Double.compare(b.score(), a.score()));
-		// The best ones, but not twice the same place: rows at least an eighth of the square apart.
 		List<Line> kept = new ArrayList<>();
 		for (Line line : lines) {
 			if (kept.size() < CUTS && kept.stream().noneMatch(k -> Math.abs(k.row() - line.row()) < n / 8)) {
@@ -124,7 +98,6 @@ final class Section {
 		return kept;
 	}
 
-	/** The cells of one cut, sampled the way {@code Sampler.sampleTile} finds the ground: column by column. */
 	private static byte[] cells(Sampler.Generator source, ForkJoinPool pool, int x0, int z, int length) {
 		NoiseSettings noise = source.noise();
 		NoiseGeneratorSettings settings = source.settings();

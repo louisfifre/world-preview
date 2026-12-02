@@ -16,24 +16,9 @@ import com.google.gson.JsonObject;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
 
-/**
- * What the run is doing, for the interface, which otherwise only learns of a pass once its files land.
- *
- * <p>{@code progress.json} says which pass is under way and how many of its tiles are done: the interface
- * shows the step under way as it starts, with a real share, instead of ticking it once it is over. Its
- * presence alone says the game has started. During the map's own pass, the points already known are
- * written too ({@code partial-heights.bin}, {@code partial-biomes.bin}, then {@code partial.json}), so
- * the map fills in on screen tile by tile instead of appearing at the end.
- *
- * <p>Everything is written from a thread of its own, every half second, so the sampling threads never
- * wait on the disk. Each file is written beside its place and moved there in one go ({@link OutFile}): a reader never sees
- * half a file. A move can fail while a reader holds the old file; the next tick tries again.
- */
 final class Progress implements AutoCloseable {
-	/** A point of the map's pass not sampled yet, in {@code partial-biomes.bin}. */
 	static final short UNKNOWN = -1;
 
-	/** The map's pass under way: the arrays it fills, read as they are, and the biomes it numbers its points by. */
 	record Partial(int samples, int step, int origin, short[] heights, short[] biomes, List<Holder<Biome>> biomeList,
 			JsonObject world) {
 	}
@@ -59,7 +44,6 @@ final class Progress implements AutoCloseable {
 		writer.scheduleWithFixedDelay(this::write, 500, 500, TimeUnit.MILLISECONDS);
 	}
 
-	/** A pass starts: {@code sketch} or {@code map} with its step and its tiles, or {@code extras} (no tiles). */
 	void begin(String pass, int step, int total, Partial partial) {
 		this.done.set(0);
 		this.step = step;
@@ -86,10 +70,6 @@ final class Progress implements AutoCloseable {
 		writePartial();
 	}
 
-	/**
-	 * The points known so far, once a second at most: a wide map's files weigh megabytes, and the interface
-	 * redraws the whole map each time.
-	 */
 	private void writePartial() {
 		Partial p = partial;
 		int now = done.get();
@@ -98,8 +78,6 @@ final class Progress implements AutoCloseable {
 		}
 		ByteBuffer heights = ByteBuffer.allocate(p.heights().length * 2).order(ByteOrder.LITTLE_ENDIAN);
 		ByteBuffer biomes = ByteBuffer.allocate(p.biomes().length * 2).order(ByteOrder.LITTLE_ENDIAN);
-		// The sampling threads write these arrays meanwhile, without a lock: a point read halfway is a point
-		// of a draft, which the next writing and then the map itself replace.
 		for (short height : p.heights()) {
 			heights.putShort(height);
 		}
@@ -118,7 +96,6 @@ final class Progress implements AutoCloseable {
 		}
 	}
 
-	/** The description of a map an interface draws, as in {@code preview.json}, with every possible biome as its list. */
 	static JsonObject world(Sampler.Generator source, int samples, int step, int origin, List<Holder<Biome>> biomeList) {
 		JsonObject json = new JsonObject();
 		json.addProperty("samples", samples);
@@ -139,7 +116,6 @@ final class Progress implements AutoCloseable {
 		return json;
 	}
 
-	/** A failed move is not fatal here: the next tick writes again. */
 	private static boolean replace(Path target, byte[] bytes) {
 		try {
 			OutFile.write(target, bytes);
