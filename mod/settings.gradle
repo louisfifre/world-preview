@@ -1,4 +1,3 @@
-// A single-project build: the preview mod is the only one here, so it sits at the root.
 pluginManagement {
 	repositories {
 		maven {

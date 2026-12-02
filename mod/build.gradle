@@ -1,5 +1,5 @@
 plugins {
-	// The non-remapping Loom: since 26.1 the game ships with its real names, there are no mappings.
+	// Non-remapping Loom: since 26.1 the game ships with its real names.
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
@@ -9,8 +9,6 @@ base {
 	archivesName = 'world-preview'
 }
 
-// Six classes and their manifest: one flat folder reads better than Gradle's src/main/java/<package>
-// tree. The classes keep their package, which Java does not tie to the folder.
 sourceSets {
 	main {
 		java.srcDirs = ['src']

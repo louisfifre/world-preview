@@ -24,14 +24,6 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 
-/**
- * The ore rules the server ended up with, as the data packs of the game and of every mod wrote
- * them: for each ore placement, what it places and its placement steps, in the same JSON a data
- * pack holds, and for each biome, the placements it lists once every mod has added its own.
- *
- * <p>Nothing is placed and nothing is counted here: an interface reads the rules and plays them on a
- * cut. Output: {@code ores.json}.
- */
 final class Ores {
 	private Ores() {
 	}
@@ -59,7 +51,6 @@ final class Ores {
 				indexOf.put(holder.getRegisteredName(), placements.size());
 				placements.add(entry);
 			} catch (RuntimeException e) {
-				// A rule that cannot be written back is left out rather than losing the others.
 				WorldPreview.LOG.warn("World preview (ores): {} left out, {}", holder.getRegisteredName(), e.getMessage());
 			}
 		});
