@@ -37,3 +37,20 @@ A changed Tectonic value applies on the next start, on the same world folder. Tw
 ## The former page and its server
 
 `page/preview.html` and `scripts/serve.ps1` are not the engine. They stay only because the page launcher of Outpost Tools still starts `serve.ps1 -NoWindow -ParentPid <its process>` and shows the page in a frame, on `http://localhost:25590`; they go once it stops. The server opens no window, runs `world-preview.exe` when the page asks (building it first when it is stale), serves the out folder's files under `/preview/data/<file>`, and stops when the parent process ends or once the page's pings stop. Inside the frame, the page tells its host where a run stands with `postMessage` (`{ source: 'world-preview', state }`) and sends its tabs (`{ source: 'world-preview', tabs }`); the host posts `{ source: 'host', tab }` back when one of them is clicked.
+
+## Choices behind the code
+
+What the code cannot show: why it is shaped as it is, and the measures that chose it. Each figure was measured once, on one machine, on seed cap-1 unless a line says otherwise.
+
+- **Java.** The driver looks for Java 25 or newer in this order: `JAVA_HOME` from the environment, then the same variable in the user's registry (a shell opened before Java was installed does not see it), then the `PATH`, then the runtime folders of Minecraft launchers (the official one, Prism Launcher, the Modrinth app, CurseForge), which download their own Java off the `PATH`.
+- **One run at a time.** A named mutex holds the machine: two runs in one folder would overwrite each other's config, and two servers would take the same port. The lock is taken before the mod build, since that build writes where a previous run may still read. A stop is heard while a run waits for the lock.
+- **The mod build** runs under the same job object and stop flag as the server, so a stop ends the build and what it started.
+- **Extra jars** (`--mod`) are listed in `.added-mods` in the work folder; the next run removes those it is not asked for.
+- **Threads.** The mod samples on a pool of its own, three quarters of the processor's threads by default (`-Dworldpreview.threads` sets another count): the JVM's shared pool takes every thread, and the machine, the interface included, would stop answering for minutes. Three quarters gave the same files a quarter sooner than half, on a wide pass with 16 threads.
+- **Sketches without aquifers.** The cost of the aquifers follows the area covered: with them, a pass at one point in four cost 40 % of the full pass, without them 7 %. Without them, the heights differ only by the aquifers' stone walls; on seed cap-1, all 16384 heights of a sketch were identical to the full map's.
+- **One noise chunk per tile.** The mod computes the ground height as `getBaseHeight` does, but with one noise chunk per tile of 16 x 16 points instead of one per point: about half of `getBaseHeight`'s time is that setup. The files are byte for byte those of `getBaseHeight`.
+- **The surface biome** is read at the surface, the water's surface over a sea, so cave biomes never show on the map.
+- **Progress** is written from a thread of its own, so the sampling threads never wait on the disk. The partial files are written at most once a second: on a wide map they weigh megabytes, and an interface redraws the whole map at each.
+- **Extras fail apart.** The cuts, the ore rules and the structures each run in their own guard, which catches every `Throwable`: a mod's missing class is an `Error`, not an `Exception`.
+- **The cuts** are chosen among 400 rows drawn from the world seed, so the same seed gives the same lines.
+- **Structures.** Each thread takes the next candidate chunk from a shared counter: a parallel stream had put the costly sets on one or two threads (10 s instead of 6 on a square of 8192 blocks). A jigsaw structure deeper than 0 is judged by its start piece alone, without building every piece (a village lays out every house): 0.8 s instead of 2.5 on the same square, the same file.
