@@ -1,7 +1,4 @@
-//! The driver of the world-preview engine.
-//!
-//! It prepares a throwaway Fabric server folder with a pack's mods and the engine's mod, runs the
-//! server, and the mod writes the maps' files into an out folder. It draws nothing.
+//! The driver of the world-preview engine: runs a throwaway Fabric server whose mod writes the map files.
 
 pub mod args;
 mod java;
@@ -62,8 +59,7 @@ pub struct Options {
     pub detail: Option<u32>,
     /// Jars added to the server for this run; WORLD_PREVIEW_MODS (semicolon-separated) when empty.
     pub mods: Vec<PathBuf>,
-    /// Set from another thread, it ends the run: the server is killed and `run` returns the error `STOPPED`.
-    /// The program needs none (killing it ends the server through the job object); a library caller does.
+    /// Set from another thread, it ends the run: the server is killed and `run` returns `STOPPED`.
     pub stop: Option<Arc<AtomicBool>>,
 }
 
@@ -97,7 +93,6 @@ pub(crate) fn absolute(path: &Path) -> Result<PathBuf> {
     std::path::absolute(path).map_err(|e| Error::new(format!("Bad path {}: {e}", path.display())))
 }
 
-/// Files of a folder whose name starts and ends so, whatever the case, as Windows globs do.
 pub(crate) fn matching(dir: &Path, prefix: &str, suffix: &str) -> Vec<PathBuf> {
     let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
     entries
@@ -128,7 +123,6 @@ fn newest_in(path: &Path, newest: &mut Option<SystemTime>) {
     }
 }
 
-/// Java is looked for once, and only if a step needs it.
 struct LazyJava(Option<PathBuf>);
 
 impl LazyJava {
@@ -144,8 +138,6 @@ fn newest_mod_jar(libs: &Path) -> Option<PathBuf> {
     matching(libs, "world-preview-", ".jar").into_iter().max_by_key(|p| modified(p))
 }
 
-/// The mod jar. A copy shipped without the sources, the jar built beforehand, takes it as it is.
-/// Next to its sources, it is rebuilt when they are newer.
 fn mod_jar(repo: &Path, dir: &Path, java: &mut LazyJava, log: &mut dyn FnMut(&str), stop: Option<&AtomicBool>) -> Result<PathBuf> {
     let mod_root = repo.join("mod");
     let libs = mod_root.join("build").join("libs");
@@ -167,8 +159,6 @@ fn mod_jar(repo: &Path, dir: &Path, java: &mut LazyJava, log: &mut dyn FnMut(&st
     log("Building the world-preview mod");
     let java_home = java.get()?;
     let java_home = java_home.parent().and_then(Path::parent).map(Path::to_path_buf).unwrap_or_default();
-    // Under the same job object and stop flag as the server, so that a stop ends the build and the
-    // processes it started. Its output goes to files, read once it is over.
     let build_log = dir.join("last-build.log");
     let mut gradle = Command::new(mod_root.join("gradlew.bat"));
     gradle.args(["build", "--console=plain", "-q"]).env("JAVA_HOME", java_home);
@@ -188,16 +178,12 @@ fn io_err(what: &str, path: &Path, e: std::io::Error) -> Error {
     Error::new(format!("Could not {what} {}: {e}", path.display()))
 }
 
-/// Lines the way Windows writes them, the form the former script wrote.
 fn write_lines(path: &Path, lines: &[String]) -> Result<()> {
     let text: String = lines.iter().map(|l| format!("{l}\r\n")).collect();
     std::fs::write(path, text).map_err(|e| io_err("write", path, e))
 }
 
-/// A file of the out folder is written beside its place and moved there in one go:
-/// a reader must never see half of one.
 fn write_whole(path: &Path, text: &str) -> Result<()> {
-    // Same `.tmp` ending as the mod's files, so `clear_out` sweeps both.
     let mut part = path.as_os_str().to_owned();
     part.push(".tmp");
     let part = PathBuf::from(part);
@@ -205,9 +191,6 @@ fn write_whole(path: &Path, text: &str) -> Result<()> {
     std::fs::rename(&part, path).map_err(|e| io_err("move", path, e))
 }
 
-/// Removes what the run before left in the out folder, so that a file found there belongs to this run
-/// (the driver takes `preview.json` as the run's success). Temporary files go too: a run that died
-/// between writing a file and moving it leaves a `.tmp` that must not be taken for a result.
 fn clear_out(out: &Path) {
     for name in [
         "preview.json", "heights.bin", "biomes.bin", "coarse.json", "section.json", "ores.json",
@@ -222,24 +205,20 @@ fn clear_out(out: &Path) {
     }
 }
 /// One run: prepares the server folder, runs the server, and returns the out folder.
-/// `log` gets a few log lines (what the driver is doing, the server's start); real progress is
-/// `progress.json` in the out folder, which a caller polls.
+/// `log` gets a few lines; real progress is `progress.json` in the out folder.
 pub fn run(options: &Options, log: &mut dyn FnMut(&str)) -> Result<PathBuf> {
     let repo = &options.repo;
     let pack = pack::resolve_pack(options.pack.as_deref())?;
     let dir = options.dir.clone().unwrap_or_else(|| repo.join("run").join("preview"));
     std::fs::create_dir_all(&dir).map_err(|e| io_err("create", &dir, e))?;
     let dir = absolute(&dir)?;
-    // The mod writes where it is told, from the server's own folder: a relative path would land in the wrong place.
     let out = absolute(&options.out.clone().unwrap_or_else(|| dir.join("out")))?;
     let step = options.step;
     let detail = options.detail.filter(|d| *d != 0).unwrap_or(step);
-    // The mod's sketches are one point in 2 and in 4 of the full grid: the map can stop at one of them only.
     if ![step, 2 * step, 4 * step].contains(&detail) {
         return Err(Error::new(format!("Detail must be {step}, {} or {} blocks.", 2 * step, 4 * step)));
     }
 
-    // Checked first, before anything is downloaded into the folder: without it the server would not start.
     let eula = dir.join("eula.txt");
     let accepted = std::fs::read_to_string(&eula)
         .map(|text| regex::Regex::new(r"(?m)^eula=true").unwrap().is_match(&text))
@@ -251,16 +230,11 @@ pub fn run(options: &Options, log: &mut dyn FnMut(&str)) -> Result<PathBuf> {
         )));
     }
 
-    // One run at a time on this machine: two runs in one folder would overwrite each other's config, and
-    // two servers would ask for the same port. The second one waits. The lock comes before the mod's
-    // build: that build, too, writes where the run before may still be reading.
     let stop = options.stop.as_deref();
     let lock = win::RunLock::acquire("world-preview-run", stop)?;
 
     let mut java = LazyJava(None);
-    // 1. The mod jar.
     let jar = mod_jar(repo, &dir, &mut java, log, stop)?;
-    // 2. The throwaway server: launcher jar, then the pack's mods, synced again only when the pack changed.
     let launcher = pack::fabric_server_jar(&pack, &dir, repo, log)?;
     let stamp_file = dir.join(".pack-stamp");
     let stamp = pack::pack_stamp(&pack)?;
@@ -273,14 +247,9 @@ pub fn run(options: &Options, log: &mut dyn FnMut(&str)) -> Result<PathBuf> {
         let _ = std::fs::remove_file(old);
     }
     std::fs::copy(&jar, mods_dir.join(jar.file_name().unwrap())).map_err(|e| io_err("copy", &jar, e))?;
-    // Distant Horizons does not take part in the generator's answers (the files come out byte for byte the
-    // same without it), but it costs seconds at every start. It leaves this folder only: the pack keeps it,
-    // and the next sync brings it back before this line takes it out again.
     for dh in matching(&mods_dir, "distanthorizons-", ".jar") {
         let _ = std::fs::remove_file(dh);
     }
-    // The jars asked on top of the pack. Those of the run before leave first, by the names kept from it:
-    // a mod that is no longer asked for must not stay in the server.
     let mods: Vec<PathBuf> = if options.mods.is_empty() {
         std::env::var("WORLD_PREVIEW_MODS")
             .unwrap_or_default()
@@ -308,7 +277,6 @@ pub fn run(options: &Options, log: &mut dyn FnMut(&str)) -> Result<PathBuf> {
     }
     write_lines(&added_file, &names)?;
 
-    // 3. The Tectonic config for this run: the pack's file, with the asked values replaced.
     let source = pack.join("config").join("tectonic.json");
     let config = std::fs::read_to_string(&source).map_err(|e| io_err("read", &source, e))?;
     let config = tectonic::rewrite(config.trim_start_matches('\u{feff}'), &options.tectonic)?;
@@ -317,11 +285,10 @@ pub fn run(options: &Options, log: &mut dyn FnMut(&str)) -> Result<PathBuf> {
     let target = config_dir.join("tectonic.json");
     std::fs::write(&target, config).map_err(|e| io_err("write", &target, e))?;
 
-    // 4. A server nobody joins: local only, its own port, one small world folder per seed.
     let world: String = std::iter::once("seed-".to_string())
         .chain(options.seed.chars().map(|c| if c.is_ascii_alphanumeric() || c == '_' || c == '-' { c } else { '_' }).map(String::from))
         .collect();
-    // Written as UTF-8 without a mark at its head, whatever the shell: the server reads it so.
+    // The server reads server.properties as UTF-8 without a byte-order mark.
     write_lines(
         &dir.join("server.properties"),
         &[
@@ -333,13 +300,11 @@ pub fn run(options: &Options, log: &mut dyn FnMut(&str)) -> Result<PathBuf> {
             "enable-rcon=false".into(),
             "view-distance=2".into(),
             "simulation-distance=2".into(),
-            // The sampling runs inside one tick. A wide grid takes more than the minute after which the
-            // watchdog calls a server crashed and kills it, so the watchdog is off here.
+            // The sampling runs in one tick; a wide grid outlasts the 60 s watchdog, which would kill the server.
             "max-tick-time=-1".into(),
         ],
     )?;
 
-    // 5. Run. The mod stops the server itself once the files are written.
     clear_out(&out);
     let started = Instant::now();
     let log_file = dir.join("last-run.log");
@@ -354,7 +319,6 @@ pub fn run(options: &Options, log: &mut dyn FnMut(&str)) -> Result<PathBuf> {
         launcher.to_string_lossy().into_owned(),
         "nogui".into(),
     ];
-    // A stop asked while the folder was being prepared is taken before the server starts.
     if stop.is_some_and(|s| s.load(Ordering::Relaxed)) {
         return Err(Error::new(STOPPED));
     }
@@ -399,7 +363,6 @@ mod tests {
         options.detail = Some(24);
         let err = run(&options, &mut |_| {}).unwrap_err();
         assert_eq!(err.to_string(), "Detail must be 16, 32 or 64 blocks.");
-        // A valid detail goes on to the next check, the EULA, which is not accepted in a fresh folder.
         options.detail = Some(32);
         assert!(run(&options, &mut |_| {}).unwrap_err().to_string().starts_with("EULA:"));
     }

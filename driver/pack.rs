@@ -1,5 +1,3 @@
-//! The pack: where its mods are, what version of the game it wants, and putting it in the server's folder.
-
 use crate::process::{download, get_text, run_java};
 use crate::{Error, Result, STOPPED, absolute, matching};
 use regex::Regex;
@@ -15,8 +13,6 @@ pub fn is_packwiz(pack: &Path) -> bool {
     pack.join("pack.toml").exists()
 }
 
-/// The pack is the one input with no sensible default: the argument first, then WORLD_PREVIEW_PACK.
-/// It is either a packwiz pack (pack.toml) or a plain game folder (mods and config), the one a launcher plays from.
 pub fn resolve_pack(pack: Option<&Path>) -> Result<PathBuf> {
     let from_env = std::env::var_os("WORLD_PREVIEW_PACK").filter(|v| !v.is_empty()).map(PathBuf::from);
     let Some(pack) = pack.map(Path::to_path_buf).filter(|p| !p.as_os_str().is_empty()).or(from_env) else {
@@ -26,7 +22,6 @@ pub fn resolve_pack(pack: Option<&Path>) -> Result<PathBuf> {
         return Err(Error::new(format!("No such folder: {}", pack.display())));
     }
     let pack = absolute(&pack)?;
-    // A launcher's instance keeps its game folder one level down, and the instance is the folder people find first.
     let found = [pack.clone(), pack.join("minecraft"), pack.join(".minecraft")]
         .into_iter()
         .find(|f| f.join("pack.toml").exists() || f.join("mods").exists());
@@ -45,7 +40,6 @@ pub fn resolve_pack(pack: Option<&Path>) -> Result<PathBuf> {
     Ok(found)
 }
 
-/// Minecraft and Fabric loader versions in a text, as pack.toml or gradle.properties write them.
 pub fn read_versions(text: &str) -> Option<(String, String)> {
     let find = |pattern: &str| {
         Regex::new(pattern).unwrap().captures(text).map(|c| c[1].to_string()).filter(|v| !v.is_empty())
@@ -55,8 +49,6 @@ pub fn read_versions(text: &str) -> Option<(String, String)> {
     Some((mc, loader))
 }
 
-/// The Fabric server launcher, downloaded once per folder. A packwiz pack names its versions; a game
-/// folder does not, so it gets those the mod is built for, the only game version the mod runs on anyway.
 pub fn fabric_server_jar(pack: &Path, dir: &Path, repo: &Path, log: &mut dyn FnMut(&str)) -> Result<PathBuf> {
     let file = if is_packwiz(pack) { pack.join("pack.toml") } else { repo.join("mod").join("gradle.properties") };
     let text = std::fs::read_to_string(&file).map_err(|e| Error::new(format!("Could not read {}: {e}", file.display())))?;
@@ -100,7 +92,6 @@ fn sha256_hex(path: &Path) -> Result<String> {
     Ok(Sha256::digest(bytes).iter().map(|b| format!("{b:02X}")).collect())
 }
 
-/// Changes when the pack's mods do, so the work folder is filled again only then.
 pub fn pack_stamp(pack: &Path) -> Result<String> {
     if is_packwiz(pack) {
         return Ok(sha256_hex(&pack.join("pack.toml"))? + &sha256_hex(&pack.join("index.toml"))?);
@@ -115,19 +106,14 @@ pub fn pack_stamp(pack: &Path) -> Result<String> {
                 .modified()
                 .ok()
                 .and_then(|t| t.duration_since(SystemTime::UNIX_EPOCH).ok())
-                // Ticks of 100 ns since year 1, the unit the former script's stamp was written in.
                 .map(|d| d.as_nanos() / 100 + 621_355_968_000_000_000)
                 .unwrap_or(0);
             Ok(format!("{}:{}:{}", jar.file_name().unwrap().to_string_lossy(), meta.len(), ticks))
         })
         .collect::<Result<_>>()?;
-    // The config is part of the pack: a mod's changed setting must reach the game folder, which is
-    // filled again only when the stamp changes.
     Ok(format!("{}|{}|{}", pack.display(), parts.join("|"), config_stamp(&pack.join("config"))?))
 }
 
-/// Every file of a folder, by its path below the folder and its content, in a fixed order.
-/// A file that is added, removed, renamed or edited changes it.
 fn config_stamp(config: &Path) -> Result<String> {
     let mut files = Vec::new();
     list_files(config, Path::new(""), &mut files)?;
@@ -155,7 +141,7 @@ fn list_files(root: &Path, below: &Path, files: &mut Vec<PathBuf>) -> Result<()>
     Ok(())
 }
 
-/// `file:///D:/a%20b/pack.toml`, the form packwiz-installer takes.
+// packwiz-installer takes a URI such as `file:///C:/Code/a%20b/pack.toml`.
 fn file_uri(path: &Path) -> String {
     let mut uri = String::from("file:///");
     for byte in path.to_string_lossy().replace('\\', "/").bytes() {
@@ -182,7 +168,6 @@ fn copy_dir(from: &Path, to: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Puts the pack's mods and config into the throwaway server's folder.
 pub fn sync_pack(pack: &Path, target: &Path, repo: &Path, java: &Path, log: &mut dyn FnMut(&str), stop: Option<&AtomicBool>) -> Result<()> {
     let stopped = || stop.is_some_and(|s| s.load(Ordering::Relaxed));
     if stopped() {
@@ -191,8 +176,6 @@ pub fn sync_pack(pack: &Path, target: &Path, repo: &Path, java: &Path, log: &mut
     let mods = target.join("mods");
     std::fs::create_dir_all(&mods).map_err(|e| Error::new(format!("Could not create {}: {e}", mods.display())))?;
     if is_packwiz(pack) {
-        // The server side of the pack only: the throwaway server is a dedicated server. packwiz-installer
-        // reads the pack straight from the disk, so the packwiz tool itself is not needed.
         let sync_log = target.join("last-sync.log");
         let args: Vec<String> = [
             "-jar".to_string(),
@@ -212,8 +195,7 @@ pub fn sync_pack(pack: &Path, target: &Path, repo: &Path, java: &Path, log: &mut
         }
         return Ok(());
     }
-    // A game folder: the same jars and the same config as the game. Fabric leaves a mod made for the
-    // client alone on a server, as long as the mod says so.
+    // Fabric leaves a client-only mod alone on a server when the mod declares it so.
     let fail = |e: std::io::Error| Error::new(format!("Could not copy the game folder's mods: {e}"));
     for old in matching(&mods, "", ".jar") {
         std::fs::remove_file(old).map_err(fail)?;
@@ -227,8 +209,6 @@ pub fn sync_pack(pack: &Path, target: &Path, repo: &Path, java: &Path, log: &mut
     mirror_dir(&pack.join("config"), &target.join("config"))
 }
 
-/// The folder `to` becomes the same as `from`: what the pack no longer has leaves with it, or a
-/// deleted setting would go on applying in the preview.
 fn mirror_dir(from: &Path, to: &Path) -> Result<()> {
     if to.exists() {
         std::fs::remove_dir_all(to).map_err(|e| Error::new(format!("Could not clear {}: {e}", to.display())))?;
@@ -291,7 +271,7 @@ mod tests {
 
     #[test]
     fn the_uri_escapes_what_a_url_cannot_hold() {
-        assert_eq!(file_uri(Path::new(r"D:\a b\pack.toml")), "file:///D:/a%20b/pack.toml");
+        assert_eq!(file_uri(Path::new(r"C:\Code\a b\pack.toml")), "file:///C:/Code/a%20b/pack.toml");
     }
 
     #[test]
@@ -303,7 +283,6 @@ mod tests {
         std::fs::write(config.join("mod.json"), "{\"a\":1}").unwrap();
         let first = pack_stamp(&root).unwrap();
         assert_eq!(first, pack_stamp(&root).unwrap());
-        // Same size, same names: only the content differs.
         std::fs::write(config.join("mod.json"), "{\"a\":2}").unwrap();
         let edited = pack_stamp(&root).unwrap();
         assert_ne!(first, edited);

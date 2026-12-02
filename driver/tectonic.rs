@@ -1,20 +1,15 @@
-//! The values a run replaces in the pack's Tectonic config, and the record kept of them.
-
 use crate::{Error, Result};
 use regex::{Captures, Regex};
 use serde_json::{Map, Value};
 
-/// A Tectonic value as it is written into the config: a switch or a number.
 fn render(key: &str, value: &Value) -> Result<String> {
     match value {
         Value::Bool(b) => Ok(b.to_string()),
-        // Rust writes a float in the shortest form that reads back the same, never with a comma.
         Value::Number(n) => Ok(n.as_f64().unwrap_or_default().to_string()),
         _ => Err(Error::new(format!("The Tectonic value of {key} must be true, false or a number."))),
     }
 }
 
-/// The pack's config with the asked values replaced, key by key, everywhere the key appears.
 pub fn rewrite(config: &str, values: &[(String, Value)]) -> Result<String> {
     let mut config = config.to_string();
     for (key, value) in values {
@@ -28,8 +23,6 @@ pub fn rewrite(config: &str, values: &[(String, Value)]) -> Result<String> {
     Ok(config)
 }
 
-/// What this preview was made with, so a caller can show the same seed and values next to the map.
-/// A switch is kept as 1 or 0, the form a caller's controls take.
 pub fn run_record(seed: &str, values: &[(String, Value)]) -> String {
     let mut tectonic = Map::new();
     for (key, value) in values {

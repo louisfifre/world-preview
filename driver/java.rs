@@ -1,12 +1,9 @@
-//! Finding a Java the game can run on.
-
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::os::windows::process::CommandExt;
 
 use crate::{CREATE_NO_WINDOW, Error, Result};
 
-/// True when the version line `java -version` prints says 25 or newer.
 pub fn version_is_enough(text: &str) -> bool {
     regex::Regex::new(r#"version "(\d+)"#)
         .unwrap()
@@ -32,7 +29,6 @@ fn test_java(exe: &Path) -> bool {
     version_is_enough(&text)
 }
 
-/// The user-level JAVA_HOME covers a shell opened before Java was installed.
 fn user_java_home() -> Option<String> {
     let output = Command::new("reg")
         .args(["query", r"HKCU\Environment", "/v", "JAVA_HOME"])
@@ -67,7 +63,6 @@ fn find_in(root: &Path, found: &mut Option<PathBuf>) {
 }
 
 pub fn find_java() -> Result<PathBuf> {
-    // JAVA_HOME first, then PATH.
     let mut candidates: Vec<PathBuf> = Vec::new();
     for home in [std::env::var("JAVA_HOME").ok(), user_java_home()].into_iter().flatten() {
         if !home.is_empty() {
@@ -80,8 +75,6 @@ pub fn find_java() -> Result<PathBuf> {
     if let Some(java) = candidates.into_iter().find(|c| test_java(c)) {
         return Ok(java);
     }
-    // Whoever has played Minecraft 26 already has the right Java: each launcher downloads its own and
-    // keeps it in a folder of its own, off the PATH.
     let var = |name: &str| std::env::var(name).unwrap_or_default();
     let roots = [
         format!(r"{}\Packages\Microsoft.4297127D64EC6_8wekyb3d8bbwe\LocalCache\Local\runtime", var("LOCALAPPDATA")),
