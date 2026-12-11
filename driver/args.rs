@@ -1,5 +1,3 @@
-//! The command line of the driver.
-
 use crate::{Error, Options, Result};
 use serde_json::Value;
 use std::path::PathBuf;
@@ -19,13 +17,11 @@ Usage: world-preview [options]
   --repo <folder>         the engine's repository, when it is not found from the executable
   --help                  this text";
 
-/// What the command line asked for. `repo` stays empty when no flag named it.
 pub enum Parsed {
     Help,
     Run { options: Options, repo: Option<PathBuf> },
 }
 
-/// A Tectonic value: a switch, or a number that stays an integer when typed without a dot.
 pub fn tectonic_value(text: &str) -> Result<Value> {
     match text {
         "true" => return Ok(Value::Bool(true)),

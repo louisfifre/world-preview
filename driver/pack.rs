@@ -195,7 +195,6 @@ pub fn sync_pack(pack: &Path, target: &Path, repo: &Path, java: &Path, log: &mut
         }
         return Ok(());
     }
-    // Fabric leaves a client-only mod alone on a server when the mod declares it so.
     let fail = |e: std::io::Error| Error::new(format!("Could not copy the game folder's mods: {e}"));
     for old in matching(&mods, "", ".jar") {
         std::fs::remove_file(old).map_err(fail)?;

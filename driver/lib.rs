@@ -1,5 +1,3 @@
-//! The driver of the world-preview engine: runs a throwaway Fabric server whose mod writes the map files.
-
 pub mod args;
 mod java;
 mod pack;
@@ -17,7 +15,6 @@ use std::time::{Instant, SystemTime};
 
 pub(crate) const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
-/// A failure with a message a person can read as it is.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Error(String);
 
@@ -37,33 +34,21 @@ impl std::error::Error for Error {}
 
 pub type Result<T> = std::result::Result<T, Error>;
 
-/// What one run needs. Folders that are left out take the defaults of the library (see Options::new).
 #[derive(Debug, Clone)]
 pub struct Options {
-    /// The engine's repository: where `mod/` and `run/` are.
     pub repo: PathBuf,
-    /// A packwiz pack or a game folder; WORLD_PREVIEW_PACK when None.
     pub pack: Option<PathBuf>,
-    /// Work folder of the throwaway server; `<repo>/run/preview` when None.
     pub dir: Option<PathBuf>,
-    /// Where the result lands; `<dir>/out` when None.
     pub out: Option<PathBuf>,
     pub seed: String,
-    /// Values replacing those of the pack's Tectonic config: a bool or a number each.
     pub tectonic: Vec<(String, Value)>,
-    /// Grid points per side.
     pub samples: u32,
-    /// Blocks between two grid points.
     pub step: u32,
-    /// Blocks between two points of the map: step, 2 x step or 4 x step. Step when None.
     pub detail: Option<u32>,
-    /// Jars added to the server for this run; WORLD_PREVIEW_MODS (semicolon-separated) when empty.
     pub mods: Vec<PathBuf>,
-    /// Set from another thread, it ends the run: the server is killed and `run` returns `STOPPED`.
     pub stop: Option<Arc<AtomicBool>>,
 }
 
-/// The error of a run ended by `Options::stop`.
 pub const STOPPED: &str = "The run was stopped.";
 
 impl Options {
@@ -84,7 +69,6 @@ impl Options {
     }
 }
 
-/// The first folder, from `start` up, that holds `mod/build.gradle`: the engine's repository.
 pub fn find_repo_root(start: &Path) -> Option<PathBuf> {
     start.ancestors().find(|dir| dir.join("mod").join("build.gradle").is_file()).map(Path::to_path_buf)
 }
@@ -204,8 +188,6 @@ fn clear_out(out: &Path) {
         }
     }
 }
-/// One run: prepares the server folder, runs the server, and returns the out folder.
-/// `log` gets a few lines; real progress is `progress.json` in the out folder.
 pub fn run(options: &Options, log: &mut dyn FnMut(&str)) -> Result<PathBuf> {
     let repo = &options.repo;
     let pack = pack::resolve_pack(options.pack.as_deref())?;
