@@ -12,8 +12,6 @@
 } }
 </script>
 <style>
-  /* A raw page: two grounds, black or almost white, hairlines in one grey, square corners, no shadow and
-     no texture. Nothing is filled but what is current, which is drawn in reverse, and the map. */
   /* One font for everything, IBM Plex Mono by IBM under the SIL Open Font License 1.1
      (https://github.com/IBM/plex): IBM's own Latin1 cut in two weights and its Pi cut for arrows and signs,
      about 50 KB, kept in this file so the page stays one file that works offline. */
@@ -70,8 +68,6 @@
     font: 12px/1.5 var(--mono);
     user-select: none;
   }
-  /* The page is one column of a capped width, centred: a wide window adds ground on both sides rather than
-     stretching the map's neighbours apart. */
   #page {
     flex: 1; min-height: 0; width: 100%; max-width: 1480px; margin: 0 auto;
     padding: 18px 28px 22px;
@@ -79,17 +75,12 @@
     grid-template-columns: 320px minmax(0, 1fr) 330px;
     gap: 28px;
   }
-  /* A narrow window takes its width from the map first, then from the list on the right. */
   @media (max-width: 1250px) {
     #page { grid-template-columns: 296px minmax(0, 1fr) 280px; gap: 24px; padding: 16px 22px 20px; }
   }
   @media (max-width: 1100px) {
     #page { grid-template-columns: 272px minmax(0, 1fr) 262px; gap: 20px; padding: 14px 16px 18px; }
   }
-  /* The toolbar: what the map shows, then its shape, in one strip of boxes at the top of the window, the
-     boxes sharing their hairlines and a gap between the two choices. The choice on screen is drawn in reverse.
-     Inside the launcher's window the launcher draws the same strip in its own bar, so the page leaves its own
-     out (see the messages below). */
   #toolbar { flex: none; display: flex; justify-content: center; padding: 10px 16px 0; }
   body.framed #toolbar { display: none; }
   .strip { display: flex; align-items: stretch; padding-left: 1px; }
@@ -98,9 +89,6 @@
   .strip button[aria-pressed=true] { position: relative; color: var(--ground); background: var(--text); border-color: var(--text); }
   .strip button:disabled { opacity: 0.35; }
   .strip .sep { flex: none; width: 12px; }
-  /* Two kinds of title. A section's is in capitals and semibold, in the colour of the text. A group's, inside
-     a section, is in spaced capitals too, but grey, regular and a size down: a small face in bold reads as a
-     smudge, and its capitals are what tell it from a hint, grey too but in plain case. */
   h2, .heading { margin: 0; font: 600 12px/1.25 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
   .label { font-size: 11px; font-weight: 400; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
   .column { min-height: 0; display: flex; flex-direction: column; gap: 0; }
@@ -108,8 +96,6 @@
   .num { font-variant-numeric: tabular-nums; }
   small { font-size: 11px; color: var(--muted); }
   button, input, select { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; }
-  /* A section opens and closes on its title, a sign at the right saying which it will do. Sections set apart
-     by a hairline; what a closed one holds is out of the page, not merely out of sight. */
   .fold { flex: none; display: flex; flex-direction: column; min-height: 0; border-top: 1px solid var(--edge); }
   #areaHint:empty { display: none; }
   .fold > h2 > button { width: 100%; display: flex; align-items: baseline; gap: 10px; padding: 9px 0; text-align: left; font: inherit; letter-spacing: inherit; text-transform: inherit; }
@@ -119,7 +105,6 @@
   .fold > .body { display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 2px 0 14px; }
   .fold.grow:has(> h2 [aria-expanded=true]) { flex: 1; }
   .fold.grow > .body { flex: 1; }
-  /* A field: a box of one hairline, its value at the right, the frame darkening while it is edited. */
   .field { padding: 2px 6px; border: 1px solid var(--edge); user-select: text; }
   .field:focus { outline: none; border-color: var(--text); }
   input[type=number] { -moz-appearance: textfield; }
@@ -129,38 +114,29 @@
   button { cursor: pointer; transition: background 120ms, color 120ms, border-color 120ms; }
   button:disabled { cursor: default; }
   :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-  /* A list that may scroll fades out at its bottom edge, so a cut row reads as "there is more". */
   .scroll {
     flex: 1; min-height: 0; overflow-y: auto; margin-right: -10px; padding: 0 10px 28px 0;
     scrollbar-width: thin; scrollbar-color: var(--line) transparent;
     -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
             mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
   }
-  /* Blocks of one column that follow each other are set apart by a hairline, so a title needs no other mark. */
   .rule { border-top: 1px solid var(--edge); padding-top: 9px; }
 
-  /* Left: what to try. A text to type is a field like the others. */
   input[type=text] { width: 100%; padding: 3px 6px; border: 1px solid var(--edge); user-select: text; }
   input[type=text]:focus { outline: none; border-color: var(--text); }
   input::placeholder { color: var(--muted); }
-  /* A choice among a few: words in a row, the current one drawn in reverse, as in the toolbar. */
   .choice { display: flex; gap: 4px; align-items: baseline; }
   .choice button { padding: 1px 6px; color: var(--muted); white-space: nowrap; }
   .choice button:hover { color: var(--text); }
   .choice button[aria-pressed=true] { color: var(--ground); background: var(--text); }
-  /* Beside the choices, what acts on them: quieter, underlined like a link. */
   .choice button.action { padding: 1px 0; margin-left: 6px; text-decoration: underline; text-underline-offset: 3px; }
   #profiles { flex-wrap: wrap; gap: 4px; margin-left: -6px; }
   #profiles input { width: 130px; padding: 1px 6px; }
-  /* The settings come in groups under a title each, all of them listed: the view on screen scrolls the list to
-     the groups that move what it shows. A group's title row says how many of its values left the pack's. */
   .group > h3 { display: flex; align-items: baseline; gap: 10px; margin: 0; padding: 14px 0 4px; border-bottom: 1px solid var(--line); }
   .group:first-child > h3 { padding-top: 4px; }
   .group .note { margin-left: auto; text-transform: none; letter-spacing: 0; }
   .group .body { display: flex; flex-direction: column; padding: 4px 0 0; }
   #settings > small { display: block; padding-top: 12px; }
-  /* A setting is one line: its name, then the pack's value when it was moved away from it, then its field.
-     Its hint shows under it while it is edited, and on pointing at its name. */
   .setting { display: grid; grid-template-columns: minmax(0, 1fr) auto 8ch; column-gap: 10px; align-items: center; padding: 2px 0; }
   .setting label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .setting.changed label::after { content: " *"; color: var(--muted); }
@@ -170,10 +146,8 @@
   .setting .field { width: 100%; text-align: right; }
   .setting small { grid-column: 1 / -1; display: none; padding: 2px 0 4px; }
   .setting:focus-within small { display: block; }
-  /* A switch is a field too: its word, on or off, turns over on a click or a key. */
   .setting button.field { cursor: pointer; }
   .setting button.field:hover { border-color: var(--text); }
-  /* The ores under the ground: rows of numbers that show on the cut at once, unlike the other settings. */
   .group .at-once { padding: 4px 0; }
   #addedActions { flex-wrap: wrap; gap: 0 16px; }
   .ore-row { display: grid; grid-template-columns: 12px minmax(0, 1fr) 6ch 5ch 5ch 14px; gap: 10px; align-items: baseline; padding: 2px 0; }
@@ -184,34 +158,24 @@
   .ore-row input:focus { outline: none; border-color: var(--text); }
   .ore-row button { padding: 0; color: var(--muted); }
   .ore-row button:hover { color: var(--text); }
-  /* What the button says, as many lines as it needs and none when it has nothing to say: the run block grows
-     upwards only, over the end of the settings' list, so nothing above it moves. */
   #status { font-size: 11px; line-height: 16px; color: var(--muted); overflow-wrap: anywhere; }
   #status:empty { display: none; }
   #status.trouble { color: var(--warn); }
   #run { flex: none; margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--edge); }
-  /* How fine the map is, beside the button that computes it: three boxes, each with the wait it costs here
-     under its name, so a long wait never pushes the next one to a second line. */
   #details { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-left: 1px; }
   #details button { margin-left: -1px; padding: 3px 6px; text-align: left; border: 1px solid var(--edge); color: var(--text); }
   #details button small { display: block; }
   #details button[aria-pressed=true] { position: relative; background: var(--text); color: var(--ground); border-color: var(--text); }
   #details button[aria-pressed=true] small { color: inherit; opacity: 0.7; }
   #details button:disabled { opacity: 0.35; }
-  /* What the map on screen cannot show, for want of detail: still there, but out of reach. */
   .choice button:disabled { opacity: 0.35; }
-  /* The world a run is made of, the seed and the width scanned: two short rows, a name and its field. */
   .row { display: grid; grid-template-columns: 9em minmax(0, 1fr); column-gap: 10px; align-items: center; }
   .row > label { color: var(--muted); }
   #area { width: 100%; }
-  /* The button always says what it does: filled while there is something to compute, a bare frame when the map
-     already shows these settings, and the line above it says why. */
   .go { flex: none; display: flex; gap: 6px; }
   #generate { flex: 1; transition: none; height: 34px; padding: 0 12px; text-align: left; font-weight: 600; background: var(--text); color: var(--ground); border: 1px solid var(--text); }
   #generate:hover:not(:disabled):not(.running) { opacity: 0.85; }
   #generate:disabled { background: none; color: var(--muted); border-color: var(--edge); }
-  /* While a run is under way the button says so, and fills from the left with the wait. Stopping is the
-     square beside it. */
   #generate.running {
     cursor: default; color: var(--text);
     background: linear-gradient(var(--line), var(--line)) 0 0 / calc(var(--share, 0) * 100%) 100% no-repeat;
@@ -221,26 +185,20 @@
   #stopRun:disabled { opacity: 0.4; }
   #stopRun svg { width: 12px; height: 12px; fill: currentColor; }
 
-  /* Middle: the map. The map and the lines under it hang off one square, so they stay one block. Room is
-     kept under the square for two lines: what is under the pointer, and the steps of the last run. */
   #stage { --under: 64px; flex: 1; min-height: 0; display: grid; place-items: start center; container-type: size; }
   #frame { position: relative; width: min(100cqw, 100cqh - var(--under)); aspect-ratio: 1; }
   #flat, #map, #relief, #grid { position: absolute; inset: 0; width: 100%; height: 100%; }
   #relief canvas { display: block; width: 100%; height: 100%; }
-  /* The flat map may be looked at closer: --k is how many times, --x and --y where its corner went, in widths of the square. */
   #flat { overflow: hidden; container-type: size; --k: 1; --x: 0; --y: 0; }
   #map {
     image-rendering: pixelated; cursor: crosshair; transition: opacity 200ms; touch-action: none;
     transform-origin: 0 0; transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%)) scale(var(--k));
   }
-  /* The marks of the structures are drawn finer than the map's points: they are smoothed, not blown up. */
   #map.marks { image-rendering: auto; }
   #frame.busy #map, #frame.busy #relief, #frame.busy #grid, #frame.busy #cut { opacity: 0.3; }
-  /* One square of the grid is 1024 blocks. */
   #grid {
     pointer-events: none;
     background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px), linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-    /* The lines follow the map and keep their one pixel, which a scaled sheet would thicken. */
     background-size: calc(12.5% * var(--k)) calc(12.5% * var(--k));
     background-position: calc(var(--x) * 100cqw) calc(var(--y) * 100cqh);
   }
@@ -249,21 +207,15 @@
     background: linear-gradient(#fff, #fff) center / 15px 1px no-repeat, linear-gradient(#fff, #fff) center / 1px 15px no-repeat;
     filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000);
   }
-  /* Where the section's cut runs: a tick on each edge of the map, outside it, so the map stays whole. */
   #cutLine { position: absolute; left: -9px; right: -9px; height: 0; pointer-events: none; }
   #cutLine::before, #cutLine::after { content: ""; position: absolute; top: -0.5px; width: 6px; height: 1px; background: var(--muted); }
   #cutLine::before { left: 0; }
   #cutLine::after { right: 0; }
   #note { position: absolute; inset: 0; display: grid; place-items: center; padding: 40px; text-align: center; color: var(--muted); pointer-events: none; }
-  /* While the sketch of a run is on the map, the figures and the list still describe the map before: they step back. */
   #numbers.stale { opacity: 0.3; transition: opacity 200ms; }
   #under { position: absolute; left: 0; right: 0; top: calc(100% + 10px); display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
   #under .choice { gap: 18px; }
   #probe { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  /* The steps of a run, under what it draws: done with the second it ended at, the one under way, and a
-     hairline that fills as the wait goes. They stay after the run, to see where the time went. Down here they
-     cost the sliders nothing, and the eye is on the map anyway while its sketches land. They hold one line:
-     short of room, the names of the steps done shorten first, their seconds and the step under way stay whole. */
   #steps { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
   #steps .bar { height: 1px; background: linear-gradient(var(--text), var(--text)) 0 0 / calc(var(--share) * 100%) 100% no-repeat, var(--line); }
   #steps .line { display: flex; gap: 14px; min-width: 0; overflow: hidden; white-space: nowrap; }
@@ -271,42 +223,31 @@
   .step .label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .step b, .step .took { flex: none; font-weight: 400; }
   .step.now { flex: none; color: var(--text); }
-  /* Where the last export went, in the steps' place once they are done: a sentence in the status line was
-     missed. It stays until it is closed, or until a run or an export takes the place again. The path can be
-     selected and copied. */
   .saved { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; font-size: 12px; }
   .saved .path { flex: 1 1 100%; color: var(--text); user-select: text; overflow-wrap: anywhere; }
   .saved .path span { color: var(--muted); margin-right: 6px; white-space: nowrap; }
   .saved button { padding: 0; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; color: var(--muted); }
   .saved button:hover { color: var(--text); }
-  /* The section takes the square's place: the whole cut drawn small, then the part looked at, at true scale. */
   #frame.cut { width: 100cqw; height: calc(100cqh - var(--under)); aspect-ratio: auto; }
   #cut { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; }
   #nav { flex: none; position: relative; height: 56px; cursor: pointer; touch-action: none; border-bottom: 1px solid var(--line); }
   #navCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  /* The part looked at: a frame in the colour of the text, nothing filled. */
   #navFrame { position: absolute; top: 0; bottom: 0; min-width: 5px; outline: 1px solid var(--text); outline-offset: -1px; cursor: grab; }
   #navNote { flex: none; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
   #cutView { flex: 1; min-height: 0; position: relative; overflow: hidden; cursor: crosshair; touch-action: none; border-bottom: 1px solid var(--line); }
   #cutCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-  /* Right: the numbers, in two sections that open and close, then the list of what the view shows. */
   #numbers.cut > .rule { padding-top: 0; border-top: 0; }
   #listBlock { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
   #listBlock h2 { margin-bottom: 2px; }
   #figures { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 14px; align-items: baseline; }
-  /* A name is read whole: on a narrow column it takes a second line rather than losing its end. */
   .figures > span[class=""] { min-width: 0; }
   .figures .head { font-size: 11px; color: var(--muted); text-align: right; }
   .figures .value { text-align: right; }
-  /* The figures that answer the goal: a size up and semibold, the one place a weight is worth it. */
   .figures .goal { font-size: 14px; font-weight: 600; }
   .figures .before { color: var(--muted); text-align: right; }
-  /* On the figures of the goal, what moved is the answer: it reads as strongly as the value. */
   .figures .goal-change { color: var(--text); }
   .figures .rule { grid-column: 1 / -1; height: 1px; margin: 4px 0; padding: 0; border: 0; background: var(--line); }
-  /* One small line per figure, oldest run left: the eye reads its slope, the number beside its name says
-     where the run pointed at stands. */
   #history { gap: 8px; cursor: crosshair; }
   .trend { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: baseline; }
   .trend > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -320,11 +261,8 @@
     padding: 3px 0; text-align: left;
   }
   button.biome:hover .name { text-decoration: underline; }
-  /* A biome the area does not hold: named, but not a row to choose. */
   .biome.absent { color: var(--muted); }
   .biome.absent i { opacity: 0.5; }
-  /* The line over a part of the list reads like the heads of the columns: a note, not a title. Pressed, it
-     takes the colour of the text, as its part is then shown alone. */
   .part {
     width: 100%; display: grid; grid-template-columns: 12px minmax(0, 1fr) auto auto; gap: 8px; align-items: baseline;
     padding: 12px 0 4px; text-align: left; font-size: 11px; color: var(--muted);
@@ -333,18 +271,14 @@
   button.part:hover span:nth-child(2) { text-decoration: underline; text-underline-offset: 3px; }
   .part[aria-pressed=true] { color: var(--text); }
   .part .share { min-width: 6ch; text-align: right; }
-  /* The list mirrors the map: the chosen rows stay lit, the others step back. */
   #biomes.choosing .biome[aria-pressed=false] { opacity: 0.5; }
   #biomes.choosing .biome[aria-pressed=false]:hover { opacity: 0.85; }
   #filter { margin: 4px 0 6px; }
-  /* Two lines whatever it says, so the first choice does not move the rows under the pointer. */
   #pick { display: block; height: 34px; overflow: hidden; }
   #pick button { padding: 0; font-size: 11px; color: var(--text); }
   #pick button:hover { text-decoration: line-through; }
   #pick button.none { margin-left: 8px; text-decoration: underline; }
-  /* A thin edge, so a white or pale swatch does not vanish on the light ground. */
   .biome i { width: 12px; height: 12px; box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.35); }
-  /* A structure is a mark on the map, so its swatch is one too. */
   .biome i.mark { width: 10px; height: 10px; margin: 1px; border-radius: 50%; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55); }
   .biome .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .biome .width { color: var(--muted); min-width: 8ch; text-align: right; }
@@ -352,7 +286,6 @@
   .legend { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto auto; gap: 8px; font-size: 11px; color: var(--muted); }
   .legend .width { min-width: 8ch; text-align: right; }
   .legend .share { min-width: 6ch; text-align: right; }
-  /* The goal's figures a step smaller on a narrower column. */
   @media (max-width: 1250px) {
     #figures { gap: 4px 10px; }
     .figures .goal { font-size: 13px; }
@@ -450,7 +383,6 @@
   </main>
 
 <script type="module">
-  // Every sentence the page shows, in one place.
   const text = {
     world: 'World',
     seed: 'Seed',
@@ -490,7 +422,6 @@
     exportFailed: 'The export failed.',
     figures: 'In figures',
     history: 'History',
-    // The figures followed run after run: those of the goal, then the two that pay for them.
     historyFigures: ['flat', 'expanse', 'typical', 'ocean', 'high'],
     historyFew: 'Generate again with this seed, over this area, at this detail, and each figure gets a line from run to run.',
     historyHint: n => `The ${n} runs of this seed over this area, at this detail, oldest left. Point at one to see what it changed.`,
@@ -504,11 +435,9 @@
     same: '=',
     close: '≈',
     points: ' pt',
-    // What the list beside the map holds in each view: [its title, the name of its first column].
     lists: { biomes: ['Biomes', 'biome'], flat: ['Ground', 'ground'], slope: ['Steepness', 'ground'], cliffs: ['Cliffs', 'ground'], vegetation: ['Vegetation', 'cover'], height: ['Heights', 'height'], temperature: ['Temperatures', 'climate'], structures: ['Structures', 'structure'] },
     heightBands: (sea, steps, depths) => [`Sea, deeper than ${depths.at(-1)}`, ...depths.map((deep, i) => `Sea, ${i ? depths[i - 1] : 0} to ${deep} deep`).reverse(), ...steps.map((top, i) => `${i ? steps[i - 1] : sea} to ${top}`), `Above ${steps.at(-1)}`],
     pickHint: 'Click rows, here or on the map.',
-    // No structure is drawn until it is chosen: said where the list starts.
     pickHintMarks: 'Click the rows to draw on the map. None is drawn until then.',
     pickNoneMarks: 'Draw none',
     pickedMany: count => `${count} chosen`,
@@ -527,7 +456,6 @@
     changedHint: 'Values that differ from the pack’s',
     on: 'on',
     off: 'off',
-    // Each hint says what changes in the world, in the direction that grows it.
     settings: {
       temperature_scale:      ['Temperature scale', 'Lower: wider warm and cold zones.'],
       vegetation_scale:       ['Vegetation scale', 'Lower: wider dry and wet zones.'],
@@ -586,7 +514,6 @@
     profileName: 'Name',
     profileDefault: n => `Try ${n}`,
     views: { biomes: 'Biomes', flat: 'Flat', slope: 'Steepness', cliffs: 'Cliffs', vegetation: 'Vegetation', height: 'Relief', temperature: 'Temperature', structures: 'Structures' },
-    // What each view shows, said on its tab. All of them read the map's points, 16 blocks apart.
     viewHints: {
       flat: 'Where a village could stand on level ground: land whose neighbours are within 2 blocks of height.',
       slope: 'How steep the ground is: the biggest height gap to a neighbour point 16 blocks away. Green is level, red is nearly a wall.',
@@ -602,12 +529,10 @@
     serverGone: 'The preview server has stopped. Close this window and open it again.',
     probe: (x, z, y, biome) => `x ${x}   z ${z}   height ${y}   ${biome}`,
     area: (blocks, square, cut) => `${blocks} × ${blocks} blocks, north up. One square: ${square} blocks. Cross: 0,0.${cut ? ' Ticks: the cut.' : ''}`,
-    // The structures: where each would start, as the generator places them.
     noStructures: 'No structures for this preview. Generate it again.',
     parts: ['On the surface', 'Under the ground'],
     partHint: 'Click to draw this whole part; again to draw none.',
     structureProbe: (x, z, name) => `x ${x}   z ${z}   ${name}`,
-    // [name, a short note beside it, the definition shown on hover]
     figureNames: {
       flat:    ['Flat land', '', 'Share of the land. Flat: the ground moves by 2 blocks at most to the neighbour points, 16 blocks away. A lone flat point does not count.'],
       expanse: ['Typical flat zone', '', 'Width of the flat zone a flat point taken at random falls in. A river does not cut a zone.'],
@@ -622,7 +547,6 @@
     absentHint: 'Biomes the generator can place at the surface, that this area does not hold.',
     goalFigures: ['flat', 'expanse', 'typical'],
     altitude: v => `height ${v}`,
-    // The section: a cut through the ground, and the ores played on it.
     section: 'Section',
     noSection: 'No section for this preview. Generate it again.',
     nextCut: 'Another cut',
@@ -658,7 +582,6 @@
       cliffs: ['Flat at the foot of a wall', 'Wall', 'Flat on top of a wall', 'Other land', 'Water'],
       vegetation: ['Bare', 'Open', 'Forest', 'Dense', 'Water'],
     },
-    // The definition of each row, on hover: blocks are the height gap to a neighbour point 16 blocks away.
     legendHints: {
       slope: ['Up to 2 blocks', '3 to 5 blocks', '6 to 10 blocks', '11 to 16 blocks: up to 45°', 'More than 16 blocks: steeper than 45°', ''],
       cliffs: ['Flat ground with a point at least 10 blocks higher within 32 blocks: where houses could be dug into the wall.', 'Land with a gap of more than 10 blocks to a neighbour point.', 'Flat ground with a point at least 10 blocks lower within 32 blocks: a terrace over a drop.', '', ''],
@@ -667,12 +590,8 @@
   };
   const num = (v, digits = 0) => v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const percent = v => `${num(v, 1)}%`;
-  // A width read on a 16-block grid is not known to the block: round it to 50.
   const blocks = v => `${num(Math.round(v / 50) * 50)} blocks`;
 
-  // Where each setting the page knows goes, and what its slider may explore: [group, min, max, step]. A switch
-  // has no range. The list of settings itself is the pack's Tectonic config, read whole by the server: a
-  // setting this table does not know still gets its slider, in the last group, so none is left out unseen.
   const known = {
     temperature_scale: ['biomes', 0.03, 0.5, 0.01], vegetation_scale: ['biomes', 0.03, 0.5, 0.01],
     temperature_multiplier: ['biomes', 0.5, 1.5, 0.05], vegetation_multiplier: ['biomes', 0.5, 1.5, 0.05],
@@ -695,16 +614,10 @@
 
   const $ = id => document.getElementById(id);
 
-  // The browser keeps this window's size from one opening to the next, but a window that joins a browser
-  // already running ignores the size its command line asks for. So the page sets it itself, the first
-  // time only: after that, the size is whatever the person left.
   try {
     if (!localStorage.getItem('preview.sized')) { resizeTo(1400, 940); localStorage.setItem('preview.sized', '1'); }
   } catch { }
 
-  // The page is a window of its own, not a document: its text keeps one size. Ctrl with the wheel, a pinch
-  // (which arrives as the same thing) and Ctrl with plus or minus no longer zoom it. Ctrl+0 is left alone,
-  // to undo a zoom the browser kept from before.
   addEventListener('wheel', event => { if (event.ctrlKey) event.preventDefault(); }, { passive: false });
   addEventListener('keydown', event => { if ((event.ctrlKey || event.metaKey) && '+-=_'.includes(event.key)) event.preventDefault(); });
 
@@ -716,8 +629,6 @@
   $('filter').placeholder = text.filter;
   const scheme = matchMedia('(prefers-color-scheme: dark)');
 
-  // The sections open and close on their titles, and the browser keeps which were left open. Open at first,
-  // but those marked closed. A closed section's content leaves the page, so the others take its room.
   const folds = {};
   for (const fold of document.querySelectorAll('.fold')) {
     const button = fold.querySelector(':scope > h2 > button'), body = button.parentElement.nextElementSibling;
@@ -737,26 +648,19 @@
     folds[fold.id] = set;
   }
 
-  // ---------- the settings column ----------
-
   const packConfig = await fetch('/api/preview/config').then(r => r.json());
   const packSettings = packConfig.settings ?? [];
   const packValues = Object.fromEntries(packSettings.map(s => [s.key, s.value]));
   const inputs = {};
-  let shown = null;       // the seed, span and values the map on screen was made with
+  let shown = null;
   let busy = false;
-  let inRun = null;       // the seed, span and values of the run under way
-  let queued = null;      // the run to start once the one under way has stopped
-  let trouble = '';       // what went wrong; it stays until the next attempt
-  let reloading = false;  // the page takes its new file by itself (see the ping): not a close to ask about
+  let inRun = null;
+  let queued = null;
+  let trouble = '';
+  let reloading = false;
 
-  // Closing the window quits, and stops a run under way: the page asks first. Inside another page's
-  // window (a launcher can show the preview so), it tells its host where a run stands instead, and the
-  // host asks, since closing is the host's window closing.
   const framed = window.parent !== window;
   const tell = state => { if (framed) window.parent.postMessage({ source: 'world-preview', state }, '*'); };
-  // In a host's window the toolbar is the host's: the page leaves its own out, sends the host its tabs as
-  // they stand each time they change, and takes a tab the host's bar was clicked on as a click of its own.
   document.body.classList.toggle('framed', framed);
   addEventListener('message', event => {
     if (!framed || event.source !== window.parent || event.data?.source !== 'host' || typeof event.data.tab !== 'string') return;
@@ -772,17 +676,11 @@
   addEventListener('beforeunload', event => {
     if (busy && !framed && !reloading) { event.preventDefault(); event.returnValue = ''; }
   });
-  let said = '';          // how the last run ended, when it did not go wrong
-  let exporting = false;  // pictures are being taken: the map is drawn whole, whatever is chosen
-  // Grid points per side, one every 16 blocks whatever the width, so the measures keep their meaning.
+  let said = '';
+  let exporting = false;
   let samples = 512;
-  // Blocks between two points of the map: 16 for the full map, 32 or 64 to stop at a sketch.
   let detail = 16;
   const details = [64, 32, 16];
-  // Seconds a run takes, from what this machine measured and nothing before: the first run at a detail
-  // takes the time it takes and is kept. A run is two parts. The game's start and stop do not grow with
-  // the area; the mod's own work, which it writes down (timing.json), grows with it, four times the area
-  // being four times the work. So a run measured on one area tells the wait on another at the same detail.
   let timing = { fixed: null, work: {} };
   try { timing = JSON.parse(localStorage.getItem('preview.timing')) || timing; } catch { }
   const about = (span, d = detail) => {
@@ -797,16 +695,11 @@
     try { localStorage.setItem('preview.timing', JSON.stringify(timing)); } catch { }
   }
 
-  // Whether the settings on screen are those of a map, or of a run: then there is nothing new to compute.
   const sameAs = made => !!made && made.seed === $('seed').value.trim() && made.samples === samples && made.detail === detail
     && Object.entries(inputs).every(([key, input]) => Math.abs(input.value - made.values[key]) < 1e-9);
-  // The button keeps its name. It is greyed when there is nothing new to compute, and the line
-  // above it says why: the map already shows these settings, or a run is under way.
   function showButton() {
     $('stopRun').hidden = !busy;
     if (busy) {
-      // While a run is under way the button says so, and the square beside it stops it. Once a setting
-      // moved, the button starts the new run in its place, the running one cut first, in one press.
       const again = !sameAs(inRun);
       $('generate').textContent = again ? text.generate : text.generating;
       $('generate').classList.toggle('running', !again);
@@ -819,19 +712,15 @@
   }
   const say = sentence => { trouble = sentence; showButton(); };
 
-  // The width is one of sixteen, from 4096 to 65536 blocks, in a list. Each detail says the wait it costs.
-  // Past 32768 blocks the full map is out of reach: a coarser detail only, chosen for the person if need be.
   const area = $('area'), widest = 2048;
   for (let points = 256; points <= 4096; points += 256) area.append(new Option(text.spanValue(num(points * 16)), points));
   function showSpan() {
     area.value = samples;
     if (samples > widest && detail === 16) detail = 32;
-    // The wait it costs is said under each detail, beside the button.
     $('areaHint').textContent = samples > widest ? text.spanCoarse : '';
     showDetails();
     showButton();
   }
-  // The details in a row, coarsest first, each with the wait it costs on this area.
   function showDetails() {
     $('details').replaceChildren(...details.map(d => {
       const button = document.createElement('button');
@@ -846,8 +735,6 @@
   }
   area.addEventListener('input', () => { samples = +area.value; showSpan(); });
 
-  // Sets of slider values kept under a name by the browser, to come back to a try in one click.
-  // "Pack" is always there: it puts every slider back.
   let profiles = [];
   try { profiles = JSON.parse(localStorage.getItem('preview.profiles')) || []; } catch { }
   let naming = false;
@@ -890,8 +777,6 @@
     }
     $('profiles').replaceChildren(...items);
   }
-  // The groups are titles in one list, all of them there. Looking at a view scrolls the list to the groups
-  // whose values move what it shows. A group's title row counts its changed values.
   const opensFor = { slope: ['relief'], cliffs: ['relief'], vegetation: ['biomes'], biomes: ['biomes', 'continents'], flat: ['relief'], height: ['relief', 'continents'],
                      temperature: ['biomes'], structures: ['biomes'], section: ['ores', 'caves', 'relief'] };
   const groups = {};
@@ -905,19 +790,14 @@
     $('settings').append(box);
     return body;
   }
-  // The first group a view names is the one it is most about: the list scrolls as little as it takes to
-  // show it whole, or from its title when it is taller than the list.
   function openGroupsFor(shown, scroll = true) {
-    // A window just opened starts at the top of its list.
     if (!scroll) return;
     const list = $('settings');
     const first = groups[opensFor[shown][0]].box;
     if (first.hidden || !list.clientHeight) { list.scrollTop = 0; return; }
     const top = first.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
-    // The list's own room, less the fade at its foot.
     const room = list.clientHeight - 28;
     const need = first.offsetHeight > room ? top : Math.max(0, top + first.offsetHeight - room);
-    // The list starts on the title of a group, never on the tail of one.
     const starts = [0, ...Object.values(groups).filter(g => !g.box.hidden)
       .map(g => g.box.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop)];
     list.scrollTop = Math.min(top, ...starts.filter(at => at >= need - 0.5));
@@ -929,7 +809,6 @@
   const groupOf = {};
   const changedIn = group => Object.keys(inputs).filter(key => groupOf[key] === group && Math.abs(inputs[key].value - packValues[key]) > 1e-9).length;
 
-  // Every setting of the pack's file, in the order the table above gives, then those it does not know.
   const sorted = [...packSettings].sort((a, b) => {
     const rank = s => known[s.key] ? Object.keys(known).indexOf(s.key) : Infinity;
     return rank(a) - rank(b);
@@ -937,7 +816,6 @@
   for (const group of groupOrder) makeGroup(group);
   for (const { key, kind, hint: fileHint } of sorted) {
     const value = packValues[key];
-    // A setting the page does not know: its range is drawn around the pack's value, a whole number keeping whole steps.
     const reach = Math.max(1, Math.abs(value)), whole = Number.isInteger(value) && Math.abs(value) >= 2;
     const [group, min, max, step] = kind === 'switch' ? [known[key]?.[0] ?? 'other', 0, 1, 1]
       : known[key] ?? ['other', value - reach, value + reach, whole ? 1 : reach / 100];
@@ -949,8 +827,6 @@
       const asText = v => kind === 'switch' ? (+v ? text.on : text.off) : num(+v, digits);
       const row = document.createElement('div');
       row.className = 'setting' + (kind === 'switch' ? ' switch' : '');
-      // A number is typed in its field, or moved a step with the arrow keys. A switch is a field that turns
-      // over on a click; its value lives in a hidden field, so every value of the page is read the same way.
       row.innerHTML = kind === 'switch'
         ? `<label for="${key}-flip"></label><output class="num"></output><button class="field" id="${key}-flip"></button><input type="hidden" id="${key}"><small></small>`
         : `<label for="${key}"></label><output class="num"></output><input type="number" class="field num" id="${key}" min="${min}" max="${max}" step="${step}"><small></small>`;
@@ -963,12 +839,10 @@
       const flip = row.querySelector('button');
       input.value = value;
       const show = () => {
-        // A field being emptied to type a new number says nothing yet.
         if (input.value === '') return;
         const changed = Math.abs(input.value - packValues[key]) > 1e-9;
         row.classList.toggle('changed', changed);
         if (flip) flip.textContent = asText(input.value);
-        // A changed value keeps the pack's value beside it, to know how far it went; a click on it puts it back.
         output.replaceChildren();
         if (changed) {
           const pack = document.createElement('span');
@@ -984,7 +858,6 @@
       input.addEventListener('input', show);
       if (flip) flip.addEventListener('click', () => { input.value = 1 - input.value; show(); });
       else {
-        // Once typed, a number is held within its range, and an empty field takes the pack's value back.
         input.addEventListener('change', () => {
           const typed = parseFloat(input.value);
           input.value = Number.isFinite(typed) ? Math.min(max, Math.max(min, typed)) : packValues[key];
@@ -997,14 +870,12 @@
       show();
     }
   }
-  // A group the pack gives nothing to stays out of the list.
   for (const group of groupOrder) groups[group].box.hidden = !Object.values(groupOf).includes(group);
   if (packConfig.duplicates?.length) {
     const note = Object.assign(document.createElement('small'), { textContent: text.duplicateSettings(packConfig.duplicates) });
     groups.other.box.hidden = false;
     groups.other.body.prepend(note);
   }
-  // The ores under the ground: rows that the section plays at once. The group is there when the preview has a section.
   {
     const body = makeGroup('ores');
     body.innerHTML = '<div class="at-once"></div><div id="addedActions" class="choice"></div><div id="oreRows" class="num"></div><small></small>';
@@ -1015,15 +886,11 @@
   const resetHint = document.createElement('small');
   resetHint.textContent = text.resetHint;
   $('settings').append(resetHint);
-  // No seed is a seed drawn at random; the one that was drawn is written back once the map is there.
   $('seed').addEventListener('input', showButton);
   showSpan();
 
   // ---------- colours ----------
 
-  // A biome's colour comes from its name: families share a hue, and each member gets its own shade.
-  // The first rule that matches wins, so the narrow names come before the wide ones.
-  // [hue, saturation, lightness].
   const families = [
     [/frozen_ocean|frozen_river/, [200, 50, 70]],
     [/deep.*ocean/, [222, 55, 30]],
@@ -1061,19 +928,11 @@
   function biomeColour(id) {
     const name = id.split(':')[1];
     const family = families.find(([pattern]) => pattern.test(name));
-    // A name no rule knows: say so, the grey-green it gets tells nothing.
     if (!family) console.info('No colour family for', id);
     const [h, s, l] = family ? family[1] : [100, 20, 50];
     const vary = hashOf(id);
     return hslToRgb((h + (vary - 0.5) * 22 + 360) % 360, s, Math.max(12, Math.min(92, l + (hashOf(id + '!') - 0.5) * 16)));
   }
-  // A structure's colour comes from its family, as a biome's does. What is built on the surface is what the
-  // view is looked at for, so each surface family gets a hue far from the others' (villages green, ocean
-  // ruins teal, monuments blue, portals violet, temples and towers pink, outposts red, wrecks orange, rubble
-  // yellow), and the members of a family share it in shades. What is built under the ground comes first, so
-  // a mod's "underground/mining_outpost" is not taken for an outpost. The set is read with the id, so a
-  // mod's village joins the villages; the namespace is not, or a mod named after dungeons would make all
-  // its structures dungeons. [hue, saturation, lightness].
   const structureFamilies = [
     [/underground|mineshaft|ancient_city|stronghold|trial|dungeon|catacomb|crypt|mines\b/, [214, 60, 66]],
     [/treasure|buried/, [52, 92, 56]],
@@ -1085,24 +944,17 @@
     [/outpost|pillager|illager|bandit|raid/, [0, 76, 56]],
     [/shipwreck|ship|boat|typhon|pirate/, [24, 82, 52]],
     [/rubble/, [48, 70, 60]],
-    // A camp left behind is neither an outpost nor a wreck: a quiet earth colour.
     [/camp/, [30, 28, 58]],
     [/ruin|trail/, [40, 38, 64]],
   ];
   function structureColour(id, set) {
     const name = `${id.split(':').pop()} ${`${set ?? ''}`.split(':').pop()}`;
     const family = structureFamilies.find(([pattern]) => pattern.test(name));
-    // A family no rule knows still gets a hue of its own, from its set, but a quieter one.
     const [h, s, l] = family ? family[1] : [hashOf(`${set ?? id}`) * 360, 34, 62];
     return hslToRgb((h + (hashOf(id) - 0.5) * 14 + 360) % 360, s, l + (hashOf(id + '!') - 0.5) * 12);
   }
-  // Built under the ground, or on the surface. The step a structure declares says it for the game's own
-  // ("underground_structures", "underground_decoration"), but a mod may declare its buried ones as surface
-  // structures (Terralith does), so a name that says "underground" counts too; strongholds are deep whatever
-  // their step says. An older file without steps falls back on the names alone.
   const underground = (id, step) => /^underground/.test(step ?? '') || /underground/.test(id) || id === 'minecraft:stronghold';
   const isWater = id => /ocean|river/.test(id);
-  // Height above the sea: lowland green, then ochre, rock, snow. Below: deeper is darker.
   function heightColour(y, sea) {
     if (y < sea) { const d = Math.min(1, (sea - y) / 60); return hslToRgb(212, 55, 46 - d * 26); }
     const stops = [[0, [110, 40, 42]], [40, [80, 40, 50]], [90, [40, 38, 48]], [150, [25, 20, 45]], [210, [0, 0, 70]], [260, [0, 0, 96]]];
@@ -1115,23 +967,17 @@
     }
     return [245, 245, 245];
   }
-  // Biome base temperature, from -0.7 (frozen) to 2 (desert): blue, pale in the middle, red.
-  // Two hues only, so a step in colour is a step in temperature.
   function temperatureColour(t) {
     const p = Math.max(0, Math.min(1, (t + 0.7) / 2.7));
     return p < 0.5 ? hslToRgb(214, 62, 42 + p * 2 * 46) : hslToRgb(10, 68, 88 - (p - 0.5) * 2 * 42);
   }
   const flatColours = { flat: hslToRgb(92, 48, 62), steep: hslToRgb(30, 8, 30), sea: hslToRgb(212, 45, 26) };
-  // The game gives every ocean but the frozen one the same temperature, 0.5: what tells a warm sea from
-  // a cold one is its name. So the name is read, onto the middles of the five classes of the land.
   const seaTemperature = id => !/ocean/.test(id) ? null
     : /frozen/.test(id) ? -0.7 : /cold/.test(id) ? -0.025 : /lukewarm/.test(id) ? 1.325 : /warm/.test(id) ? 2 : 0.65;
   const climate = biome => seaTemperature(biome.id) ?? biome.temperature;
-  // Water keeps the colour of its temperature, seen through this blue.
   const seaVeil = [28, 62, 130];
   const css = c => `rgb(${c})`;
 
-  // The name alone: which mod a biome or a structure comes from does not help to judge the world. The id stays on hover.
   const pretty = id => {
     const words = id.split(':').pop().replace(/[_/]+/g, ' ');
     return words[0].toUpperCase() + words.slice(1);
@@ -1139,18 +985,12 @@
 
   // ---------- the data and what we measure on it ----------
 
-  let world = null;       // the current preview
+  let world = null;
   let view = 'biomes';
   let in3d = false;
-  // What is shown alone in each view, by id: biomes, or bands of ground, height, temperature. A choice
-  // lives through the next run, to follow a biome from one try to the other.
   const chosen = { biomes: new Set(), flat: new Set(), slope: new Set(), cliffs: new Set(), vegetation: new Set(), height: new Set(), temperature: new Set(), structures: new Set(), section: new Set() };
-  // Where one band of height ends and the next starts, above the sea.
   const heightSteps = [100, 150, 200, 250];
-  // The same under the sea, in blocks of water over the floor: a shelf, an ocean, a deep ocean with
-  // Tectonic's own depths (about 28 and 58 blocks).
   const seaDepths = [20, 45];
-  // The figures of the run before this one. Kept by the browser, so a reload does not lose them.
   let before = null;
   try { before = JSON.parse(localStorage.getItem('preview.before')); } catch { }
 
@@ -1161,9 +1001,7 @@
       fetch('/preview/data/heights.bin').then(r => r.arrayBuffer()).then(b => new Int16Array(b)),
       fetch('/preview/data/biomes.bin').then(r => r.arrayBuffer()).then(b => new Uint16Array(b)),
     ]);
-    // Put the seed and the sliders back to what this preview was made with.
     const run = await fetch('/preview/data/run.json').then(r => r.ok ? r.json() : null).catch(() => null);
-    // The area is counted in points every 16 blocks, whatever the detail of the map.
     samples = meta.samples * meta.step / 16;
     detail = meta.step;
     if (run) {
@@ -1181,8 +1019,6 @@
     return { ...meta, heights, biomeAt: biomes, colours, ...measure(meta, heights, biomes), section, structures };
   }
 
-  // Where each structure would start, as the generator places them on this square: one row per place, the
-  // kind as an index into the list of kinds. Older previews have no such file.
   async function loadStructures() {
     const data = await fetch('/preview/data/structures.json').then(r => r.ok ? r.json() : null).catch(() => null);
     if (!Array.isArray(data?.structures) || !Array.isArray(data.points)) return null;
@@ -1194,18 +1030,13 @@
       ids: data.structures.map(s => s.id), points, count, byKind,
       colours: data.structures.map(s => structureColour(s.id, s.set)),
       under: data.structures.map(s => underground(s.id, s.step)),
-      // Drawn kind by kind, the most frequent first, so the rare ones lie over them.
       order: data.structures.map((_, i) => i).filter(i => count[i]).sort((a, b) => count[b] - count[a]),
     };
   }
 
-  // The sketches a run writes first: the same square with fewer points, each finer than the one
-  // before. Nothing is measured on them, since flat land is defined on the 16-block grid: they are
-  // only drawn. Gives nothing unless the last one written is finer than `finerThan` blocks a point.
   async function loadSketch(finerThan = Infinity) {
     const meta = await fetch('/preview/data/coarse.json').then(r => r.ok ? r.json() : null);
     if (!meta || meta.step >= finerThan) return null;
-    // The step is in the names, so these are the files of that sketch even if a finer one lands meanwhile.
     const [heights, biomeAt] = await Promise.all([
       fetch(`/preview/data/coarse-${meta.step}-heights.bin`).then(r => r.arrayBuffer()).then(b => new Int16Array(b)),
       fetch(`/preview/data/coarse-${meta.step}-biomes.bin`).then(r => r.arrayBuffer()).then(b => new Uint16Array(b)),
@@ -1214,9 +1045,6 @@
     return { ...meta, heights, biomeAt, colours: meta.biomes.map(b => biomeColour(b.id)), sketch: true };
   }
 
-  // The map's own points known so far, over the sketch `base`: the map fills in tile by tile instead of
-  // appearing at the end. A point the map's pass has not reached takes the sketch point it falls in, its
-  // biome renumbered into the draft's list (every biome the generator can place). Drawn like a sketch.
   async function loadDraft(base) {
     const meta = await fetch('/preview/data/partial.json').then(r => r.ok ? r.json() : null);
     if (!meta) return null;
@@ -1232,21 +1060,18 @@
     for (let row = 0; row < n; row++) {
       for (let col = 0; col < n; col++) {
         const i = row * n + col;
-        // 0xFFFF: a point not sampled yet.
         if (known[i] !== 0xFFFF) { biomeAt[i] = known[i]; continue; }
         const j = Math.floor(row / ratio) * base.samples + Math.floor(col / ratio);
         heights[i] = base.heights[j];
         biomeAt[i] = renumber[base.biomeAt[j]];
       }
     }
-    // The list is the same at every draft of a run: its colours are worked out once.
     const ids = meta.biomes.map(b => b.id).join();
     if (draftColours.ids !== ids) draftColours = { ids, colours: meta.biomes.map(b => biomeColour(b.id)) };
     return { ...base, ...meta, heights, biomeAt, colours: draftColours.colours, sketch: true };
   }
   let draftColours = {};
 
-  // Sizes of the zones made of touching points that share a value. `each(value, size)` gets every zone.
   function zones(valueAt, n, each) {
     const total = n * n;
     const seen = new Uint8Array(total), stack = new Int32Array(total);
@@ -1267,8 +1092,6 @@
     }
   }
 
-  // The biggest height gap, in blocks, from a land point to the four points around it, one step away.
-  // A neighbour under water does not count: a river bed would make every bank a slope.
   function steepness(heights, n, sea, i) {
     const total = n * n, x = i % n, y = heights[i];
     const gap = j => heights[j] >= sea ? Math.abs(y - heights[j]) : 0;
@@ -1277,11 +1100,8 @@
   function measure(meta, heights, biomeAt) {
     const n = meta.samples, total = n * n, sea = meta.seaLevel, coarse = meta.step > 16;
     const cells = new Float64Array(meta.biomes.length);
-    // Sum of (zone area)² per biome: divided by the biome's area, it gives the size of the zone
-    // a random point of that biome sits in. Small scattered patches weigh little, as they should.
     const weighted = new Float64Array(meta.biomes.length);
     zones(biomeAt, n, (biome, size) => { cells[biome] += size; weighted[biome] += size * size; });
-    // Width of a square of that typical area, in blocks.
     const widths = Array.from(cells, (c, b) => c ? Math.sqrt(weighted[b] / c) * meta.step : 0);
 
     const level = new Uint8Array(total);
@@ -1292,12 +1112,8 @@
       if (y < sea) { ocean++; continue; }
       land++;
       if (y > 150) high++;
-      // Level: the ground moves by 2 blocks at most to each neighbour point, one step away.
       if (steepness(heights, n, sea, i) <= 2) level[i] = 1;
     }
-    // 1 where the land is flat, 0 elsewhere: the map draws it, the figures count it.
-    // Flat is level ground among level ground: at least 5 of the 9 points around. One level point
-    // on a slope is not a place a player would call flat, and one bump does not end a plain.
     const flatAt = new Uint8Array(total);
     for (let i = 0; i < total; i++) {
       if (heights[i] < sea) continue;
@@ -1309,8 +1125,6 @@
       }
       if (around >= 5) { flat++; flatAt[i] = 1; }
     }
-    // The flat zone a random flat point sits in, as for the biomes. A river runs through a plain
-    // without ending it, so river water joins the zones on its two banks.
     const river = meta.biomes.map(b => /river/.test(b.id));
     const plain = Uint8Array.from(flatAt);
     for (let i = 0; i < total; i++) if (heights[i] < sea && river[biomeAt[i]]) plain[i] = 1;
@@ -1318,38 +1132,27 @@
     zones(plain, n, (isPlain, size) => { if (isPlain) { plainCells += size; plainWeighted += size * size; } });
     let landCells = 0, landWeighted = 0;
     meta.biomes.forEach((b, i) => { if (!isWater(b.id)) { landCells += cells[i]; landWeighted += cells[i] * widths[i]; } });
-    // The biomes the generator can place that the area does not hold. Those that live under the ground
-    // only are left out: the map reads the surface, and would call them missing for ever. A preview made
-    // before the mod listed what the generator can place has none, and no total.
     const met = new Set(meta.biomes.map(b => b.id));
     const absent = (meta.possible ?? []).filter(b => !b.underground && !met.has(b.id)).map(b => b.id);
     return {
       cells, widths, flatAt, absent,
       figures: {
-        // Level land is told from one point to the next, 16 blocks away: on a coarser map the same test
-        // would measure something else, so it gives nothing there.
         ocean: 100 * ocean / total, flat: coarse ? null : 100 * flat / land, high: 100 * high / land, top,
         expanse: coarse ? null : plainCells ? Math.sqrt(plainWeighted / plainCells) * meta.step : 0,
         count: meta.biomes.length, total: meta.possible ? meta.biomes.length + absent.length : null,
         typical: landWeighted / landCells,
-        // Two runs compare only over the same area, at the same detail: a wider one holds wider zones,
-        // and a coarser one smooths them.
         span: n * meta.step, step: meta.step,
       },
     };
   }
 
-  // The list beside the map holds what the view shows: its biomes, or the bands its colours stand for.
-  // Each gives, per point, the row it belongs to, and per row an id, a name, a colour, a size.
   function listOf(kind) {
     if (kind === 'biomes') return { at: world.biomeAt, ids: world.biomes.map(b => b.id), names: world.biomes.map(b => pretty(b.id)), colours: world.colours, cells: world.cells, widths: world.widths };
-    // Nothing is measured on a sketch.
     if (world.sketch) return null;
     world.lists ??= {};
     if (kind === 'structures') return world.structures ? world.lists[kind] ??= structureList() : null;
     return world.lists[kind] ??= bands(kind);
   }
-  // Structures are counted, not measured in area: a row gives how many there are, and about how far apart.
   function structureList() {
     const s = world.structures, area = (world.samples * world.step) ** 2;
     return { at: null, counted: true, ids: s.ids, names: s.ids.map(pretty), colours: s.colours, cells: s.count,
@@ -1360,25 +1163,21 @@
     let names, colours;
     if (kind === 'height') {
       for (let i = 0; i < total; i++) {
-        // The rows go up from the deepest floor to the highest ground.
         let band = 0;
         if (h[i] >= sea) while (band < heightSteps.length && h[i] >= heightSteps[band]) band++;
         else while (band < seaDepths.length && sea - h[i] > seaDepths[band]) band++;
         at[i] = h[i] >= sea ? seaDepths.length + 1 + band : seaDepths.length - band;
       }
       names = text.heightBands(sea, heightSteps, seaDepths);
-      // Each band takes the colour of its middle.
       colours = [heightColour(sea - seaDepths.at(-1) - 15, sea),
         ...seaDepths.map((deep, i) => heightColour(sea - ((i ? seaDepths[i - 1] : 0) + deep) / 2, sea)).reverse(),
         ...[sea, ...heightSteps].map((low, i) => heightColour(i < heightSteps.length ? (low + heightSteps[i]) / 2 : low + 30, sea))];
     } else if (kind === 'temperature') {
-      // Five classes over the game's range, from -0.7 to 2, the sea in them like the land.
       const band = world.biomes.map(b => Math.round(clamp((climate(b) + 0.7) / 2.7, 0, 1) * 4));
       for (let i = 0; i < total; i++) at[i] = band[world.biomeAt[i]];
       names = text.legend.temperature;
       colours = text.legend.temperature.map((_, i) => temperatureColour(-0.7 + i * 2.7 / 4));
     } else if (kind === 'slope') {
-      // Rows: level, gentle, sloping, steep, wall, then water.
       const edges = [2, 5, 10, 16];
       for (let i = 0; i < total; i++) {
         if (h[i] < sea) { at[i] = 5; continue; }
@@ -1389,10 +1188,6 @@
       names = text.legend.slope;
       colours = [hslToRgb(100, 48, 62), hslToRgb(68, 52, 58), hslToRgb(42, 62, 55), hslToRgb(18, 66, 48), hslToRgb(350, 55, 30), flatColours.sea];
     } else if (kind === 'cliffs') {
-      // Rows: flat at the foot of a wall, wall, flat on top of a wall, other land, water. A drop of 10 blocks
-      // between two points 16 apart is a wall. Flat is the Flat view's own test, so the two views agree.
-      // The wall is looked for two points away (32 blocks): the ground right at its foot is itself tilted, so
-      // it is rarely flat by the Flat view's test.
       const WALL = 10, REACH = 2;
       for (let i = 0; i < total; i++) {
         if (h[i] < sea) { at[i] = 4; continue; }
@@ -1411,8 +1206,6 @@
       names = text.legend.cliffs;
       colours = [hslToRgb(18, 78, 55), hslToRgb(0, 0, 28), hslToRgb(215, 70, 62), hslToRgb(30, 8, 62), flatColours.sea];
     } else if (kind === 'vegetation') {
-      // Read from the biome's name, so a modded biome counts without a table of its own. Rows: bare, open,
-      // forest, dense, water. Water first, so a river biome is never read as a swamp.
       const cover = world.biomes.map(b => isWater(b.id) ? 4
         : /desert|badlands|mesa|peaks|ice_spikes|stony|_slopes|dunes|wasteland/.test(b.id) ? 0
         : /jungle|dark_forest|swamp|mangrove|bamboo|rainforest/.test(b.id) ? 3
@@ -1430,8 +1223,6 @@
     return { at, ids: names.map((_, i) => `${i}`), names, colours, cells, widths: Array.from(cells, (c, b) => c ? Math.sqrt(weighted[b] / c) * world.step : 0) };
   }
 
-  // ---------- drawing ----------
-
   const map = $('map');
   const pen = map.getContext('2d');
   const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
@@ -1442,39 +1233,30 @@
     if (view === 'section' && !exporting) { drawingCut = showCut(); return; }
     const marks = view === 'structures';
     map.classList.toggle('marks', marks);
-    // The land under the structures does not change when the marks do: it is kept, and only the marks are drawn again.
     if (marks && quiet?.world === world && quiet.dark === scheme.matches) { drawMarks(); return; }
     const n = world.samples, total = n * n, h = world.heights, sea = world.seaLevel, at = world.biomeAt;
     if (!marks) map.width = map.height = n;
     const image = pen.createImageData(n, n), px = image.data;
-    // What is not a chosen biome steps back towards the ground: water, then land.
     const stepBack = scheme.matches ? [16, 40] : [200, 226];
-    // The line between two zones that stepped back: a little towards the text's side of the ground.
     const fadedLine = scheme.matches ? 1.3 : 0.92;
-    // The choice of this view only. A chosen row this world does not have dims nothing.
     const list = marks ? null : listOf(view), rowAt = list?.at;
     const lit = list ? list.ids.map(id => chosen[view].has(id)) : [], choosing = !exporting && lit.includes(true);
     for (let i = 0; i < total; i++) {
       const biome = at[i], y = h[i], x = i % n, water = y < sea;
-      // Light from the north-west: slopes facing it are brighter. Water stays flat, but in the Relief
-      // view, where the sea floor is ground like the rest.
       let slope = 0;
       if (!water || view === 'height') {
         const west = x > 0 ? h[i - 1] : y, east = x < n - 1 ? h[i + 1] : y;
         const north = i >= n ? h[i - n] : y, south = i < total - n ? h[i + n] : y;
         slope = (east - west) + (south - north);
       }
-      // Where the biome changes. Not between two kinds of sea, which would only add noise.
       const right = x < n - 1 ? i + 1 : i, below = i < total - n ? i + n : i;
       const border = (at[right] !== biome && !(water && h[right] < sea)) || (at[below] !== biome && !(water && h[below] < sea));
       let c, shade = 1;
       if (choosing && !lit[rowAt[i]]) {
         const g = stepBack[water ? 0 : 1];
         c = [g, g, g]; shade = clamp(1 + slope * 0.004, 0.9, 1.1);
-        // What stepped back keeps a trace of its zones, so a chosen biome is still read among its neighbours.
         if (border && view === 'biomes') shade *= fadedLine;
       } else if (marks) {
-        // The land stepped back, its relief a little stronger than a choice leaves it, to place the marks on.
         const g = stepBack[water ? 0 : 1];
         c = [g, g, g]; shade = water ? 1 : clamp(1 + slope * 0.008, 0.82, 1.18);
       } else if (view === 'height') {
@@ -1484,20 +1266,15 @@
         if (water) c = c.map((v, k) => (v + seaVeil[k]) / 2);
         shade = clamp(1 + slope * 0.006, 0.85, 1.15);
       } else if (view === 'slope' || view === 'cliffs' || view === 'vegetation') {
-        // A sketch does not say it either: its land stays neutral. Vegetation keeps a trace of the relief.
         const g = stepBack[1];
         c = !list ? (water ? flatColours.sea : [g, g, g]) : list.colours[rowAt[i]];
         if (view === 'vegetation' && !water) shade = clamp(1 + slope * 0.006, 0.85, 1.15);
       } else if (view === 'flat') {
-        // A sketch does not say where the land is flat: its land stays neutral.
         const g = stepBack[1];
         c = water ? flatColours.sea : world.sketch ? [g, g, g] : world.flatAt[i] ? flatColours.flat : flatColours.steep;
       } else {
         c = world.colours[biome];
-        // Here the lightness says which biome it is, so the relief may only touch it lightly.
         shade = clamp(1 + slope * 0.006, 0.85, 1.15);
-        // A dark line where the biome changes: two neighbours of one colour family stay two zones.
-        // Lighter on a pale biome, where it would turn into a heavy grey maze; stronger on a dark one.
         if (border) shade *= c[0] + c[1] + c[2] > 420 ? 0.75 : 0.5;
       }
       px[i * 4] = c[0] * shade; px[i * 4 + 1] = c[1] * shade; px[i * 4 + 2] = c[2] * shade; px[i * 4 + 3] = 255;
@@ -1514,13 +1291,8 @@
     if (in3d && !exporting) drawing3d = refresh3d();
   }
 
-  // The structures' canvas is 2048 pixels a side whatever the area: a mark is drawn finer than a point of the
-  // map, so it stays round and crisp from 256 to 2048 points a side, and in 3D, where the canvas is the texture.
   const marksSide = 2048;
-  let quiet = null;   // the land under the marks, at the map's own points: { world, dark, land }
-  // Only the kinds chosen in the list are drawn, and none is chosen at first: a wide area holds tens of
-  // thousands of starts, most of them mineshafts, and drawing them all made the map slow to move and
-  // hard to read. An exported picture has no list beside it: it shows what is built on the surface.
+  let quiet = null;
   const drawn = kind => exporting ? !world.structures.under[kind] : chosen.structures.has(world.structures.ids[kind]);
   function drawMarks() {
     const s = world.structures, n = world.samples;
@@ -1528,12 +1300,9 @@
     pen.imageSmoothingEnabled = false;
     pen.drawImage(quiet.land, 0, 0, marksSide, marksSide);
     if (s) {
-      // A mark keeps about its size on screen however close the map is looked at, growing a little as it
-      // comes closer. Seen in 3D or in an exported picture, from afar, it is a little larger.
       const far = in3d || exporting, shown = $('flat').clientWidth || $('relief').clientWidth || 700;
       const pixel = marksSide / shown / (far ? 1 : look.k ** 0.8);
       const radius = (far ? 4.5 : 3.5) * pixel, toCanvas = marksSide / (n * world.step);
-      // A dark ring keeps a pale mark apart from pale ground, and two touching marks apart from each other.
       pen.lineWidth = pixel; pen.strokeStyle = 'rgb(0 0 0 / 0.7)';
       for (const kind of s.order) if (drawn(kind)) {
         pen.beginPath();
@@ -1546,13 +1315,11 @@
     }
     if (in3d && !exporting) drawing3d = refresh3d();
   }
-  // The nearest structure to a point of the screen, if one is close enough to be the one pointed at.
   function structureNear(event) {
     const s = world?.structures;
     if (!s || world.sketch) return null;
     const box = map.getBoundingClientRect(), span = world.samples * world.step;
     const x = world.originX + (event.clientX - box.left) / box.width * span, z = world.originZ + (event.clientY - box.top) / box.height * span;
-    // Within about the mark's own radius, a little more.
     let best = null, reach = (6 * span / box.width) ** 2;
     for (const kind of s.order) if (drawn(kind)) for (const point of s.byKind[kind]) {
       const d = (point[1] - x) ** 2 + (point[2] - z) ** 2;
@@ -1564,15 +1331,12 @@
   function showFigures() {
     const f = world.figures, b = before && before.span === f.span && (before.step ?? 16) === f.step ? before : null;
     const format = { ocean: percent, flat: percent, high: percent, top: text.altitude, count: v => f.total ? text.countOf(v, f.total) : `${v}`, typical: blocks, expanse: blocks };
-    // What moved since the run before, counted on the values as they are shown: [rounding step, decimals].
     const grain = { ocean: [0.1, 1], flat: [0.1, 1], high: [0.1, 1], top: [1, 0], count: [1, 0], typical: [50, 0], expanse: [50, 0] };
     const change = key => {
       const [step, digits] = grain[key];
       const steps = Math.round(f[key] / step) - Math.round(b[key] / step);
       if (steps === 0) return text.same;
-      // A width is rounded to 50 blocks: one step of it is not a change worth a number.
       if (step === 50 && Math.abs(steps) === 1) return text.close;
-      // Two shares differ by points, not by percent.
       return (steps > 0 ? '+' : '−') + num(Math.abs(steps) * step, digits) + (step === 0.1 ? text.points : '');
     };
     const cell = (content, className) => {
@@ -1581,20 +1345,16 @@
       return span;
     };
     const rows = [];
-    // The second column needs a name only once there is something in it.
     if (b) rows.push(cell('', ''), cell('', ''), cell(text.change, 'head'));
     for (const key of Object.keys(text.figureNames)) {
       const [name, base, definition] = text.figureNames[key];
       const goal = text.goalFigures.includes(key);
-      // The figures that answer the goal come first and larger; a line sets the others apart.
       if (key === 'ocean') rows.push(cell('', 'rule'));
       const label = cell(name, '');
       if (base) { const note = document.createElement('small'); note.textContent = ` ${base}`; label.append(note); }
       if (definition) label.title = definition;
-      // The count of biomes is read against all there are: a change beside it was taken for the missing ones.
       const moved = cell(b && b[key] != null && f[key] != null && !(key === 'count' && f.total) ? change(key) : '', goal ? 'before goal-change' : 'before');
       if (moved.textContent) moved.title = text.was(key === 'count' ? `${b[key]}` : format[key](b[key]));
-      // A figure the map's detail cannot give stays in its place, greyed, and says why.
       const value = cell(f[key] == null ? '—' : format[key](f[key]), (goal ? 'value goal' : 'value') + (f[key] == null ? ' muted' : ''));
       if (f[key] == null) label.title = value.title = text.needsFull;
       rows.push(label, value, moved);
@@ -1603,10 +1363,6 @@
     if (!$('history').hidden) showHistory();
   }
 
-  // ---------- history: the figures of each map that came to the screen, kept by the browser with no end. A
-  // seed is one line of work, so its runs are all kept. Only when the browser's room runs out do the oldest
-  // runs go, those of other seeds first. A map is kept once: a reload that finds the same seed, area,
-  // detail and settings adds nothing. Only the followed figures are kept, so a run weighs about one kilobyte.
   let history = [];
   try { history = JSON.parse(localStorage.getItem('preview.history')) || []; } catch { }
   function remember() {
@@ -1624,8 +1380,6 @@
       history.splice(other < 0 ? 0 : other, 1);
     }
   }
-  // The runs a line follows: this seed, over this area, at this detail, since the figures only compare there
-  // (see measure).
   const runsHere = () => {
     const f = world?.figures;
     return f && shown ? history.filter(e => e.seed === shown.seed && e.span === f.span && e.step === f.step) : [];
@@ -1655,7 +1409,6 @@
       const values = runs.map(e => e.figures[key]);
       const known = values.filter(v => v != null);
       let low = Math.min(...known), high = Math.max(...known);
-      // A figure that did not move lies across the middle, not along an edge.
       if (high - low < 1e-9) { low -= 1; high += 1; }
       const y = v => 2 + (1 - (v - low) / (high - low)) * (height - 4);
       const row = document.createElement('div');
@@ -1668,7 +1421,6 @@
       value.textContent = values[at] == null ? '—' : format[key](values[at]);
       const plot = svg('svg', { width, height, 'aria-hidden': 'true' });
       plot.append(svg('line', { class: 'now', x1: x(at), x2: x(at), y1: 0, y2: height }));
-      // A run whose detail could not give the figure leaves a gap in its line.
       let d = '', pen = 'M';
       values.forEach((v, i) => { if (v == null) { pen = 'M'; return; } d += `${pen}${x(i).toFixed(1)},${y(v).toFixed(1)}`; pen = 'L'; });
       plot.append(svg('path', { class: 'line', d }));
@@ -1679,7 +1431,6 @@
     probe.textContent = pointed == null ? text.historyHint(runs.length) : text.historyRun(at + 1, runs.length, changes(runs[at - 1], runs[at]));
     $('history').replaceChildren(...rows, probe);
   }
-  // What a run changed from the one before it: the seed, then the settings by their names.
   function changes(was, now) {
     if (!was) return text.historyFirst;
     const said = [];
@@ -1688,7 +1439,6 @@
     else for (const key of moved) said.push(text.historyMoved(text.settings[key]?.[0] ?? key, was.values[key], now.values[key]));
     return said.join(', ') || text.historySame;
   }
-  // The pointer picks the nearest run, across every line at once.
   $('history').addEventListener('pointermove', event => {
     const count = runsHere().length;
     if (count < 2) return;
@@ -1699,20 +1449,16 @@
   $('history').addEventListener('pointerleave', () => { pointed = null; showHistory(); });
   new ResizeObserver(() => { if (!$('history').hidden && world) showHistory(); }).observe($('history'));
 
-  // The history is drawn to its width, so it is drawn again each time its section opens.
   $('historyFold').addEventListener('toggle', () => { if (!$('history').hidden && world) showHistory(); });
 
   function showList() {
-    // The section's list is its ores, filled when the cut is drawn.
     if (view === 'section') return;
     const list = listOf(view), total = world.samples ** 2, counted = view === 'structures';
     const heads = counted ? [[text.colSpacing, text.colSpacingHint], [text.colCount, '']] : [[text.colWidth, ''], [text.colShare, '']];
     heads.forEach(([name, hint], i) => { const head = $('listHead').children[i + 2]; head.textContent = name; head.title = hint; });
     [$('listTitle').textContent, $('listColumn').textContent] = text.lists[view];
-    // A long list of names gets a filter: the biomes, and the structures a mod may add by dozens.
     $('filter').hidden = !list || (view !== 'biomes' && !counted);
     $('listHead').hidden = !list;
-    // Biomes by share, structures by count. Bands keep their own order, lowest or coldest first; one this world does not have is left out.
     const order = list ? list.ids.map((_, i) => i).filter(i => list.cells[i]) : [];
     if (view === 'biomes' || counted) order.sort((a, b) => list.cells[b] - list.cells[a]);
     const makeRow = i => {
@@ -1732,8 +1478,6 @@
     };
     if (!counted) {
       const rows = order.map(makeRow);
-      // After the biomes of the area, those it does not hold: named, since a count alone does not say which.
-      // They are not rows to choose: there is nothing of them to show on the map.
       if (view === 'biomes' && world.absent?.length) {
         const head = document.createElement('div');
         head.className = 'part num';
@@ -1754,8 +1498,6 @@
       }
       $('biomes').replaceChildren(...rows); showChoice(); return;
     }
-    // The structures come in two parts, what is built on the surface and what is built under the ground,
-    // each under a quiet line of its own that shows the whole part alone.
     const s = world.structures;
     $('biomes').replaceChildren(...[false, true].flatMap(under => {
       const rows = order.filter(i => s.under[i] === under);
@@ -1780,13 +1522,10 @@
     showChoice();
   }
 
-  // Each click adds a row to the choice or takes it out; the map shows the chosen ones alone.
   function choose(id) {
     if (!chosen[view].delete(id)) chosen[view].add(id);
     showChoice(); paint();
   }
-  // Marks the rows, hides those the filter leaves out, and says what the choice weighs.
-  // The rows are not rebuilt, so the list stays where it was scrolled.
   function showChoice() {
     const list = listOf(view), picked = chosen[view];
     if (!list) { $('pick').replaceChildren(); return; }
@@ -1799,21 +1538,17 @@
       if (row.partIds) continue;
       const on = picked.has(row.dataset.id);
       row.setAttribute('aria-pressed', on);
-      // The filter reads the id too, so the name of a mod finds its biomes. A chosen biome stays in sight.
       row.hidden = !on && !!asked && !row.dataset.id.replaceAll('_', ' ').includes(asked);
     }
-    // A part's line is pressed when its part is shown alone, and goes when the filter leaves the part empty.
     for (const head of $('biomes').querySelectorAll('.part')) {
       head.setAttribute('aria-pressed', picked.size === head.partIds.length && head.partIds.every(id => picked.has(id)));
       head.hidden = !head.partIds.some(id => !$('biomes').querySelector(`[data-id="${CSS.escape(id)}"]`).hidden);
     }
     if (!rows.length) { $('pick').replaceChildren(view === 'structures' ? text.pickHintMarks : text.pickHint); return; }
     const none = document.createElement('button');
-    // Elsewhere an empty choice shows everything; for the structures it draws nothing.
     none.textContent = view === 'structures' ? text.pickNoneMarks : text.pickNone;
     none.addEventListener('click', () => { picked.clear(); showChoice(); paint(); });
     none.className = 'none';
-    // Up to three, the choice is named, since its rows may be far apart in the list. A name takes its row out.
     const parts = rows.length > 3 ? [text.pickedMany(rows.length)] : rows.flatMap((i, at) => {
       const name = document.createElement('button');
       name.textContent = list.names[i];
@@ -1841,18 +1576,14 @@
     return [col, row, row * n + col];
   };
 
-  // The flat map moves like the relief does: the wheel comes closer to the point under it, a press that
-  // travels carries the map. A press that stays in place is still the click that chooses a biome.
   const flat = $('flat'), look = { k: 1, x: 0, y: 0 };
   let marking = 0;
   function showLook() {
     look.x = clamp(look.x, 1 - look.k, 0); look.y = clamp(look.y, 1 - look.k, 0);
     for (const key in look) flat.style.setProperty(`--${key}`, look[key]);
     showCutLine();
-    // The marks keep their size on screen: drawn again once per frame at most.
     if (view === 'structures' && quiet?.world === world && !marking) marking = requestAnimationFrame(() => { marking = 0; drawMarks(); });
   }
-  // Where the section's cut runs on the map: its line of the map, followed as the map is looked at closer.
   function showCutLine() {
     const section = world?.section, line = $('cutLine');
     const at = section && !world.sketch ? (section.cuts[section.at].z - world.originZ) / (world.samples * world.step) : -1;
@@ -1875,7 +1606,6 @@
   map.addEventListener('pointermove', event => {
     if (!carry) return;
     const dx = event.clientX - carry.x, dy = event.clientY - carry.y;
-    // A hand is never still: a few pixels are not yet a move.
     if (!carried && Math.hypot(dx, dy) < 4) return;
     if (!carried) { carried = true; map.setPointerCapture(event.pointerId); map.style.cursor = 'grabbing'; }
     const box = flat.getBoundingClientRect();
@@ -1884,10 +1614,8 @@
   });
   for (const end of ['pointerup', 'pointercancel']) map.addEventListener(end, () => { carry = null; map.style.cursor = ''; });
 
-  // A sketch has no list to mirror the choice: nothing is chosen on it.
   map.addEventListener('click', event => {
     if (carried || !world || world.sketch) return;
-    // The structures are chosen in the list only: every mark on the map is already a chosen one.
     if (view === 'structures') return;
     const list = listOf(view);
     choose(list.ids[list.at[pointUnder(event)[2]]]);
@@ -1902,8 +1630,6 @@
   });
   map.addEventListener('mouseleave', restProbe);
 
-  // ---------- the 3D view: the same map, draped over the real heights ----------
-
   let scene3d = null;
   const groundColour = () => getComputedStyle(document.documentElement).getPropertyValue('--ground').trim();
   async function refresh3d() {
@@ -1912,8 +1638,6 @@
         const THREE = await import('three');
         const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
         const host = $('relief');
-        // From ten blocks to two hundred thousand, the plain depth test cannot tell the sea from a shore one
-        // block above it, and the two flicker; the logarithmic one keeps them apart at any distance.
         const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
         renderer.setPixelRatio(devicePixelRatio);
         host.append(renderer.domElement);
@@ -1930,8 +1654,6 @@
           renderer.render(scene, camera);
           requestAnimationFrame(draw);
         };
-        // A picture of the relief as it is looked at, whether the view is on screen or not. Taken in the
-        // same breath as the drawing, before the browser clears what was drawn.
         const shot = size => {
           renderer.setSize(size / devicePixelRatio, size / devicePixelRatio, false);
           controls.update();
@@ -1944,29 +1666,22 @@
       scene.background = new THREE.Color(groundColour());
       const n = world.samples, width = n * world.step;
       if (scene3d.width !== width) {
-        // Far and high enough to hold the whole square, its near edge included. A new area resets the look.
-        // The address may ask for another look, in widths of the area: /?camera=0.3,0.25,0.6
         const [cx, cy, cz] = (new URLSearchParams(location.search).get('camera') || '0,1.1,1').split(',').map(Number);
         scene3d.camera.position.set(cx * width, cy * width, cz * width);
         scene3d.controls.target.set(0, 0, 0);
         scene3d.width = width;
       }
       for (const old of [scene3d.land, scene3d.water]) if (old) { scene.remove(old); old.geometry.dispose(); old.material.dispose(); }
-      // At true scale: one unit is one block, heights included. One vertex per sample up to 512 a side;
-      // a wider grid gives one vertex every other sample, which the eye does not miss at that distance.
       const skip = Math.ceil(n / 512), m = Math.floor((n - 1) / skip) + 1, side = (m - 1) * skip * world.step;
       const ground = new THREE.PlaneGeometry(side, side, m - 1, m - 1).rotateX(-Math.PI / 2);
       const at = ground.attributes.position;
       for (let row = 0; row < m; row++) for (let col = 0; col < m; col++) at.setY(row * m + col, world.heights[row * skip * n + col * skip]);
       const texture = new THREE.CanvasTexture(map);
       texture.colorSpace = THREE.SRGBColorSpace;
-      // The map's points stay square; the round marks of the structures are smoothed.
       texture.magFilter = map.width === marksSide && view === 'structures' ? THREE.LinearFilter : THREE.NearestFilter;
       scene3d.land = new THREE.Mesh(ground, new THREE.MeshBasicMaterial({ map: texture }));
-      // Half a block under the sea level: ground at that level is land, and must not lie in the sheet of water.
       scene3d.water = new THREE.Mesh(
         new THREE.PlaneGeometry(width, width).rotateX(-Math.PI / 2).translate(0, world.seaLevel - 0.5, 0),
-        // Clearer over the Relief view, so the floor is read through it.
         new THREE.MeshBasicMaterial({ color: 0x2f5c9e, transparent: true, opacity: view === 'height' ? 0.25 : 0.6 }));
       scene.add(scene3d.land, scene3d.water);
       if (!scene3d.running) { scene3d.running = true; scene3d.draw(); }
@@ -1975,24 +1690,13 @@
 
   // ---------- the section: a cut through the ground, and the ores played on it ----------
 
-  // The ground of a cut is the generator's own answer, cell by cell. The ores are not: a real ore needs
-  // its chunk generated. They are played here instead, from the rules the server loaded (the placement
-  // steps of each ore, as a data pack writes them), with the game's own way of drawing a height and of
-  // shaping a vein. So the cut shows where the rules put ore and about how much, not the blocks a
-  // world of this seed would hold.
   const oreColours = { coal: [24, 24, 24], copper: [231, 124, 86], iron: [227, 192, 170], gold: [252, 238, 75],
                        lapis: [42, 95, 208], redstone: [255, 31, 31], diamond: [93, 236, 245], emerald: [23, 221, 98] };
   const oreKinds = Object.keys(oreColours);
   const cutColours = { water: [47, 92, 158], lava: [226, 102, 26], rock: [128, 128, 128], deep: [80, 80, 86], earth: [139, 99, 68] };
-  // The top layers of the ground are earth, sand or gravel, which no ore replaces: about this many blocks.
   const earthDepth = 3;
-  // Ore near the ground is counted down to this depth, apart under low and under high ground.
   const nearDepth = 64, highGround = 80;
-  // Chunk plays counted for the figures, whatever the length of the cut: 512, as a cut of 2048 blocks played
-  // four times. A short cut is played several times over, a long one one chunk in so many: the figures keep
-  // about the same steadiness, and a row typed in costs the same time.
   const countedChunks = 512;
-  // The ores drawn are those of a slice this thick, in blocks across the cut.
   const drawnSlice = [6, 10];
   const caveColour = [46, 42, 40];
 
@@ -2002,7 +1706,6 @@
     const found = /:(?:deepslate_)?(coal|copper|iron|gold|lapis|redstone|diamond|emerald)_ore$/.exec(id || '');
     return found ? found[1] : null;
   }
-  // A number a data pack may write as a plain value or as a draw between two bounds.
   const bounds = v => typeof v === 'number' ? [v, v] : !v ? null
     : /constant$/.test(v.type) ? bounds(v.value)
     : /uniform$/.test(v.type) ? [v.min_inclusive ?? v.value?.min_inclusive, v.max_inclusive ?? v.value?.max_inclusive] : null;
@@ -2012,8 +1715,6 @@
     && (bare(step.type) !== 'count' || bounds(step.count))
     && (bare(step.type) !== 'offset' || (bounds(step.x) && bounds(step.y) && bounds(step.z)))
     && (bare(step.type) !== 'height_range' || heights.has(bare(step.height.type))));
-  // A rule that counts its depth from the ground: the ground's height, then steps down. Those are the
-  // rows that can be changed here.
   function anchored(rule) {
     const types = rule.placement.map(step => bare(step.type));
     const at = types.indexOf('heightmap');
@@ -2028,8 +1729,6 @@
     const count = bounds(rule.placement.find(step => bare(step.type) === 'count')?.count ?? 1);
     return count && from >= 0 ? { count: count[1], from, to } : null;
   }
-  // The same depth written the way a data pack must: a step down is 16 blocks at most, so a depth is
-  // several steps, each drawn between its share of the two bounds.
   function stepsDown(from, to) {
     const parts = Math.max(1, Math.ceil(to / 16)), list = [];
     for (let i = 0; i < parts; i++) {
@@ -2048,10 +1747,7 @@
     return { ...meta, rules, biomes: ores.biomes, cells: [], at: 0 };
   }
 
-  // What is added under the ground: one row per ore, kept by the browser once changed. Until then the
-  // rows are the anchored rules the server loaded, so a pack that already adds such ores shows its own.
   let oreRows = null, withoutAdded = false, cutShown = null;
-  // The line of the last cut shown, kept through a run: the sketches have no cut, and forget cutShown.
   let keptCut = null;
   try { oreRows = JSON.parse(localStorage.getItem('preview.oreRows')); } catch { }
   const rowsOfMods = section => section.rules.filter(rule => rule.anchored).map(rule => ({ id: rule.id, kind: rule.kind, ...rule.anchored }));
@@ -2060,8 +1756,6 @@
     try { if (rows) localStorage.setItem('preview.oreRows', JSON.stringify(rows)); else localStorage.removeItem('preview.oreRows'); } catch { }
   }
 
-  // A draw of numbers that depends on its name alone: the same rule gives the same veins from one
-  // change of a row to the next, so only what was changed moves on the cut.
   function drawOf(name) {
     let a = Math.floor(hashOf(name) * 4294967296) | 0;
     return () => {
@@ -2072,9 +1766,6 @@
     };
   }
 
-  // The ground of a cut, once per cut: two heights per column, as the game keeps them (the first block that is
-  // not air, and the first that is neither air nor water, the sea floor under a sea), whether each chunk is
-  // under low or high ground, and the surface biome that says which rules a chunk plays.
   function groundOf(section, cells, cut) {
     const L = section.length, H = section.height, minY = section.minY, topY = minY + H - 1;
     const surface = new Int16Array(L).fill(minY), floor = new Int16Array(L).fill(minY);
@@ -2095,16 +1786,10 @@
     }
     let top = minY, bottom = topY, peak = 0;
     for (let x = 0; x < L; x++) { if (surface[x] > top) { top = surface[x]; peak = x; } bottom = Math.min(bottom, floor[x]); }
-    // The empty sky above the highest ground is left out of the drawing.
     const crop = Math.max(0, topY - top - 24);
     return { surface, floor, chunks, high, biomes, top, bottom, peak, crop, rows: H - crop };
   }
 
-  // Plays every ore rule on a cut, chunk by chunk: each chunk takes the rules its surface biome lists. A row
-  // takes the place of the anchored rule it came from; a row added here goes to every chunk, with the vein of
-  // the most tried rule of its ore. Each chunk draws its own numbers, from its name alone, so a chunk gives
-  // the same veins whatever was played before it: the figures can be counted on some chunks and the ores
-  // drawn on others, the ones on screen, each only once.
   function orePlay(section, cells, cut, ground, rows) {
     const L = section.length, H = section.height, minY = section.minY, topY = minY + H - 1;
     const { surface, floor, chunks, high, biomes } = ground;
@@ -2112,7 +1797,6 @@
     const int = (v, draw) => { const [low, top] = bounds(v); return low + Math.floor(draw() * (top - low + 1)); };
     const anchor = v => 'absolute' in v ? v.absolute : 'above_bottom' in v ? minY + v.above_bottom : topY - v.below_top;
     const between = (low, top, draw) => top < low ? low : low + Math.floor(draw() * (top - low + 1));
-    // The game's own draws of a height (HeightProvider and its kinds).
     const height = (h, draw) => {
       const kind = bare(h.type);
       if (kind === 'constant') return anchor(h.value);
@@ -2129,7 +1813,6 @@
       const first = between(low + inner, top, draw), second = between(low, first - 1, draw);
       return between(low, second - 1 + inner, draw);
     };
-    // Where a rule tries, in one chunk: its steps, one after the other, each turning a place into none, one or several.
     const tries = (placement, x0, draw) => {
       let places = [[x0, 0, 0]];
       for (const step of placement) {
@@ -2153,28 +1836,23 @@
       }
       return places;
     };
-    // A vein, the way the game's ore feature shapes it: balls along a short slanted line.
     const vein = (ox, oy, oz, size, draw, put) => {
       const angle = draw() * Math.PI, reach = size / 8;
       const x0 = ox + Math.sin(angle) * reach, x1 = ox - Math.sin(angle) * reach;
       const z0 = oz + Math.cos(angle) * reach, z1 = oz - Math.cos(angle) * reach;
       const y0 = oy + Math.floor(draw() * 3) - 2, y1 = oy + Math.floor(draw() * 3) - 2;
-      // Each ball is four numbers in a row: its centre, then its radius.
       if (balls.length < size * 4) balls = new Float64Array(size * 4);
       for (let i = 0; i < size; i++) {
         const t = i / size, r = draw() * size / 16;
         balls[i * 4] = x0 + (x1 - x0) * t; balls[i * 4 + 1] = y0 + (y1 - y0) * t; balls[i * 4 + 2] = z0 + (z1 - z0) * t;
         balls[i * 4 + 3] = ((Math.sin(Math.PI * t) + 1) * r + 1) / 2;
       }
-      // A ball inside another one adds nothing.
       for (let i = 0; i < size - 1; i++) for (let j = i + 1; j < size; j++) {
         const a = i * 4, b = j * 4;
         if (balls[a + 3] <= 0 || balls[b + 3] <= 0) continue;
         const gap = balls[a + 3] - balls[b + 3], dx = balls[a] - balls[b], dy = balls[a + 1] - balls[b + 1], dz = balls[a + 2] - balls[b + 2];
         if (gap * gap > dx * dx + dy * dy + dz * dz) { if (gap > 0) balls[b + 3] = -1; else balls[a + 3] = -1; }
       }
-      // A block two balls share is placed once. The blocks met are marked in a box around the try, as the game
-      // does with its own bit set: far cheaper than a set of keys, and the veins are where a play spends its time.
       stamp++;
       const bx = Math.floor(ox) - 16, by = oy - 16, bz = Math.floor(oz) - 16;
       for (let b = 0; b < size * 4; b += 4) {
@@ -2212,20 +1890,16 @@
       plays.push({ rule, name: added.id, kind: added.kind, config, everywhere: !rule, placement: [
         { type: 'count', count: added.count }, { type: 'in_square' }, { type: 'heightmap', heightmap: 'OCEAN_FLOOR_WG' }, ...stepsDown(added.from, added.to)] });
     }
-    // One rule played on one chunk, `put` called with every block of ore it places. `nearOnly` leaves out the
-    // tries too deep to reach the counted depth: most tries are deep, and the figures only count near the ground.
     const playChunk = (play, c, replay, put, nearOnly) => {
       if (!play.everywhere && !section.biomes[biomes[c]]?.includes(play.rule.index)) return;
       const draw = drawOf(`${world.seed}/${section.at}/${play.name}/${c}/${replay}`);
       const skipAir = play.config.discard_chance_on_air_exposure ?? 0;
       const keep = (x, y, z) => {
         if (cellAt(x, y) !== 1 || (y < floor[x] && y >= floor[x] - earthDepth)) return;
-        // A vein in the open is often thrown away, block by block: the game looks at the six neighbours, the cut has four.
         if (skipAir > 0 && (skipAir >= 1 || draw() < skipAir) && !(cellAt(x - 1, y) && cellAt(x + 1, y) && cellAt(x, y - 1) && cellAt(x, y + 1))) return;
         put(x, y, z);
       };
       for (const [x, y, z] of tries(play.placement, c * 16, draw)) {
-        // A try far above the ground meets only air; a vein reaches 12 blocks at most from its try.
         const a = floor[clamp(x - 8, 0, L - 1)], b = floor[clamp(x, 0, L - 1)], d = floor[clamp(x + 8, 0, L - 1)];
         if (y <= minY || y - 12 > Math.max(a, b, d)) continue;
         if (nearOnly && y + 12 < Math.min(a, b, d) - nearDepth) continue;
@@ -2233,8 +1907,6 @@
       }
     };
 
-    // The figures: blocks per chunk near the ground, under low and under high ground, counted over a sample
-    // of the same size whatever the length of the cut (every chunk several times over, or one in so many).
     const sample = [], replays = Math.max(1, Math.round(countedChunks / chunks));
     if (chunks <= countedChunks) for (let c = 0; c < chunks; c++) sample.push(c);
     else for (let i = 0; i < countedChunks; i++) sample.push(Math.floor((i + 0.5) * chunks / countedChunks));
@@ -2254,8 +1926,6 @@
     }
     for (const ore of Object.values(perChunk)) { if (!playedIn[0]) ore.low = null; if (!playedIn[1]) ore.high = null; }
 
-    // The ores drawn: those of a thin slice across the cut, or the cut would be covered with ore, played on
-    // the chunks looked at only, as they come into sight, once each.
     const layer = new Uint8Array(L * H), drawn = new Uint8Array(chunks);
     const drawChunks = (from, to) => {
       for (let c = Math.max(0, from); c <= Math.min(chunks - 1, to); c++) {
@@ -2270,9 +1940,7 @@
     return { perChunk, layer, drawChunks, counted: sample.length * replays };
   }
 
-  // The cut is looked at through a window, at true scale: k screen pixels per block, x and y where the cut's
-  // corner went, in screen pixels. Only what the window shows is drawn, since a cut as long as the scanned
-  // area is far wider than a canvas may be. Above it, the whole cut drawn small says where the window is.
+  // The cut is looked at through a window
   const cutView = $('cutView'), cutCanvas = $('cutCanvas'), cutLook = { k: 0, x: 0, y: 0 };
   let cutFrame = 0;
   function showCutLook() {
@@ -2280,20 +1948,15 @@
     const { section, ground } = cutShown, box = cutView.getBoundingClientRect();
     if (!box.width || !box.height) return;
     const [fit, least] = cutScales(box);
-    // A new cut is first looked at around its highest ground, which fills the window's height at true
-    // scale: elsewhere a low stretch would leave the window mostly sky.
     if (!cutLook.k) cutLook.x = box.width / 2 - ground.peak * fit;
     cutLook.k = clamp(cutLook.k || fit, least, 12);
     const wide = section.length * cutLook.k, tall = ground.rows * cutLook.k;
     cutLook.x = clamp(cutLook.x, Math.min(0, box.width - wide), 0);
-    // A cut lower than its window sits on the window's bottom line, as on a ground.
     cutLook.y = tall <= box.height ? box.height - tall : clamp(cutLook.y, box.height - tall, 0);
     showNavFrame(box);
     if (!cutFrame) cutFrame = requestAnimationFrame(() => { cutFrame = 0; drawCut(); });
   }
 
-  // The scale that fills the window with the whole height of the cut, and the least one: half of that,
-  // never smaller than the whole length in the window. The strip above is there for the rest.
   function cutScales(box) {
     const fit = box.height / cutShown.ground.rows;
     return [fit, Math.min(fit, Math.max(box.width / cutShown.section.length, fit / 2))];
@@ -2305,7 +1968,6 @@
     const L = section.length, topY = section.minY + section.height - 1;
     const box = cutView.getBoundingClientRect(), ratio = devicePixelRatio, k = cutLook.k;
     cutCanvas.width = Math.round(box.width * ratio); cutCanvas.height = Math.round(box.height * ratio);
-    // The blocks in sight, and the chunks they need played.
     const x0 = Math.max(0, Math.floor(-cutLook.x / k)), x1 = Math.min(L, Math.ceil((box.width - cutLook.x) / k));
     const r0 = Math.max(0, Math.floor(-cutLook.y / k)), r1 = Math.min(rows, Math.ceil((box.height - cutLook.y) / k));
     const w = x1 - x0, h = r1 - r0;
@@ -2313,11 +1975,9 @@
     play.drawChunks((x0 >> 4) - 1, (x1 >> 4) + 1);
     const sheet = new OffscreenCanvas(w, h), brush = sheet.getContext('2d'), image = brush.createImageData(w, h), px = image.data;
     const picked = chosen.section;
-    // Seen from afar an ore of one block is lost between two pixels: there it is drawn two blocks wide.
     const reach = k < 0.75 ? 1 : 0;
     for (let r = 0; r < h; r++) for (let x = 0; x < w; x++) {
       const bx = x0 + x, row = crop + r0 + r, y = topY - row, cell = cells[row * L + bx];
-      // The sky is the page's own ground; a cave is a hollow, darker than the rock around it.
       if (!cell && y >= surface[bx]) continue;
       const c = !cell ? caveColour : cell === 2 ? cutColours.water : cell === 3 ? cutColours.lava
         : y < floor[bx] && y >= floor[bx] - earthDepth ? cutColours.earth : y < 4 ? cutColours.deep : cutColours.rock;
@@ -2339,8 +1999,6 @@
     pen.drawImage(sheet, (cutLook.x + x0 * k) * ratio, (cutLook.y + r0 * k) * ratio, w * k * ratio, h * k * ratio);
   }
 
-  // The whole cut drawn small: its rock and its water, from a little under the deepest floor to a little
-  // over the highest ground, so the heights are stretched to read. How much is said under it.
   const nav = $('nav'), navCanvas = $('navCanvas'), navFrame = $('navFrame');
   let navRange = null;
   function drawNav() {
@@ -2365,7 +2023,6 @@
       }
     }
     brush.putImageData(image, 0, 0);
-    // How many times the heights are stretched: blocks per pixel along the cut, against blocks per pixel up it.
     const times = (L / box.width) / ((top - bottom) / box.height);
     $('navNote').textContent = text.navNote(times < 1.95 ? num(times, 1) : num(Math.round(times)));
   }
@@ -2374,14 +2031,12 @@
     const { section, ground } = cutShown, k = cutLook.k, L = section.length, width = nav.clientWidth, height = nav.clientHeight;
     const topY = section.minY + section.height - 1 - ground.crop;
     const x0 = clamp(-cutLook.x / k, 0, L), x1 = clamp((box.width - cutLook.x) / k, 0, L);
-    // The heights in sight, placed on the strip's own range of heights.
     const yOf = row => topY - row, rowOf = y => (navRange.top - y) / (navRange.top - navRange.bottom) * height;
     const high = cutLook.y >= 0 ? 0 : clamp(rowOf(yOf(-cutLook.y / k)), 0, height);
     const low = clamp(rowOf(yOf((box.height - cutLook.y) / k)), 0, height);
     Object.assign(navFrame.style, { left: `${x0 / L * width}px`, width: `${(x1 - x0) / L * width}px`,
       top: `${high}px`, bottom: `${low >= height - 0.5 ? 0 : height - low}px` });
   }
-  // A click on the strip brings the window there; a press that travels carries it along.
   let navCarry = null;
   nav.addEventListener('pointerdown', event => {
     if (event.button !== 0 || !cutShown) return;
@@ -2398,13 +2053,9 @@
   nav.addEventListener('pointermove', event => { if (navCarry) navCarry.goTo(event.clientX); });
   for (const end of ['pointerup', 'pointercancel']) nav.addEventListener(end, () => { navCarry = null; navFrame.style.cursor = nav.style.cursor = ''; });
 
-  // Draws the cut of the section and plays the ores on it, then fills the list of ores.
   async function showCut() {
     const section = world?.section;
     if (!section) { cutShown = null; return; }
-    // A new run on the same seed and area often cuts along the same lines. The line that was looked at
-    // is then found again, and the place looked at along it kept: a slider moved to see what it does to
-    // one hill must not send the view back to the cut's first place at every run.
     if (!section.resumed) {
       section.resumed = true;
       const same = keptCut && section.length === keptCut.length ? section.cuts.findIndex(c => c.z === keptCut.z && c.x === keptCut.x) : -1;
@@ -2425,7 +2076,6 @@
     showCutLook(); showOres();
     restProbe();
   }
-  // A row typed in plays the ores again, but not on every key: one play at a time, the last value wins.
   let replaying = 0;
   function replayOres() {
     if (view !== 'section' || replaying) return;
@@ -2457,8 +2107,6 @@
     $('pick').replaceChildren(unplayed ? text.oreUnplayed(unplayed) : text.orePickHint);
   }
 
-  // The rows of what is added, in their group on the left: an ore, how many tries a chunk gets, and between
-  // which depths. They are built when the preview or their number changes, not while a value is typed.
   function showRows() {
     const section = world?.section;
     groups.ores.box.hidden = !section;
@@ -2496,7 +2144,6 @@
         const input = line.children[i + 2];
         input.value = row[key];
         input.title = i ? text.addedDepthHint : text.addedCountHint;
-        // The rows are not rebuilt while a value is typed, so the field keeps the cursor.
         input.addEventListener('input', () => {
           if (input.value === '' || !(+input.value >= 0)) return;
           keepRows(rows.map((r, j) => j === at ? Object.assign(r, { [key]: Math.round(+input.value) }) : r));
@@ -2510,7 +2157,6 @@
     }));
     showRowsNote();
   }
-  // How many rows differ from the mods' own: changed, added or taken out.
   function showRowsNote() {
     const section = world?.section;
     if (!section) return;
@@ -2565,18 +2211,12 @@
   cutView.addEventListener('mouseleave', restCut);
   addEventListener('resize', () => { if (view === 'section' && cutShown) { drawNav(); showCutLook(); } });
 
-  // ---------- tabs: what the map shows on the left, and its shape on the right, flat or draped over the relief.
-  // Two choices of the same kind, each with one answer always lit: nothing here is a switch to turn off.
-
-  // The views a map stopped at a coarser detail cannot give: level land is told 16 blocks apart, and the
-  // structures and the cuts come after the full map only.
   const levelViews = ['flat', 'slope', 'cliffs'];
   const needsFull = [...levelViews, 'structures', 'section'];
   const coarseMap = () => !!world && !world.sketch && world.step > 16;
   function showTabs() {
     if (coarseMap() && needsFull.includes(view)) { view = 'biomes'; openGroupsFor(view); }
     for (const tab of $('tabs').children) {
-      // A cut has one shape only: the shapes and the hairline before them step out.
       if (tab.tagName !== 'BUTTON') { tab.hidden = view === 'section'; continue; }
       const key = tab.dataset.view;
       tab.disabled = coarseMap() && needsFull.includes(key);
@@ -2586,7 +2226,6 @@
     }
     tellTabs();
     const cut = view === 'section';
-    // A preview made before the structures were sampled has none: the view says so instead of a bare map.
     const unmarked = view === 'structures' && !!world && !world.sketch && !world.structures;
     $('frame').classList.toggle('cut', cut);
     $('relief').hidden = !in3d || cut || unmarked;
@@ -2596,7 +2235,6 @@
     map.style.visibility = in3d ? 'hidden' : 'visible';
     $('grid').hidden = in3d || !world || unmarked;
     $('note').textContent = !world ? text.noPreview : cut && !world.section && !world.sketch ? text.noSection : unmarked ? text.noStructures : '';
-    // The section's column on the right holds its own figures only: the map's would describe something else.
     $('numbers').classList.toggle('cut', cut);
     $('figuresBlock').hidden = cut;
     if (cut && !world?.section) {
@@ -2612,7 +2250,6 @@
     const tab = document.createElement('button');
     tab.textContent = label;
     tab.dataset.view = key;
-    // What the map shows, then its shape: two choices, a hairline between them.
     if (key === 'flat2d') $('tabs').append(Object.assign(document.createElement('span'), { className: 'sep' }));
     tab.addEventListener('click', () => {
       if (key in text.shapes) in3d = key === 'relief3d';
@@ -2624,10 +2261,6 @@
   }
   openGroupsFor(view, false);
 
-  // ---------- generating ----------
-
-  // The steps of a run, under the map: a hairline that fills with the share of the wait gone by, then those
-  // done with the second each ended at, and the one under way. The clock itself is beside the button.
   function showSteps(done, current, share) {
     const step = (mark, label, seconds) => {
       const span = document.createElement('span');
@@ -2648,29 +2281,19 @@
     $('steps').replaceChildren(bar, line);
   }
 
-  // Waits for a run with the page: the steps, the sketches, then the map or the trouble. `ended` resolves
-  // when the run is over, with `stopped` if someone stopped it, and throws what went wrong. The run is
-  // either the one this page asks for, or one found under way on opening, `already` seconds old.
   async function follow(ended, run, already = 0) {
     trouble = said = '';
     busy = true;
     tell('running');
     inRun = run;
-    // While the run is under way, the button stops it, or starts another in its place.
     $('generate').disabled = $('stopRun').disabled = false;
     $('generate').style.setProperty('--share', 0);
     showButton();
     $('status').className = '';
-    // The map on screen is about to be replaced: it steps back while the new one is computed.
     $('frame').classList.add('busy');
     const started = Date.now() - already * 1000;
     const seconds =() => Math.round((Date.now() - started) / 1000);
-    // Nothing to wait against on a first run at this detail: it is being measured.
     const expected = about(run.samples, run.detail);
-    // The game starts, then the passes: sketches, each finer than the one before, the map, and for a full
-    // map its cuts, ores and structures. The mod says which pass is under way and how many of its tiles
-    // are done (progress.json), so each step shows as it starts, with its share; the hairline under them
-    // follows the clock against the wait this machine took last time, the whole run being longer than its passes.
     const done = [];
     let stage = text.steps.start, part = null, passKey = '';
     const passLabel = p => p.pass === 'sketch' ? text.steps.sketch(p.step) : p.pass === 'map' ? text.steps.last(p.step) : text.steps.extras;
@@ -2683,8 +2306,6 @@
     };
     const clock = setInterval(tick, 1000);
     tick();
-    // The sketches take the map's place, then the map's own points as they come, over the last sketch.
-    // The figures and the list stay those of the map before, stepped back, until the full map is there.
     const old = world;
     let waiting = true, poll = 0, base = null, drafted = 0;
     const draw = next => {
@@ -2705,7 +2326,6 @@
       }
       part = progress?.total ? Math.floor(progress.done / progress.total * 100) : null;
       if (sketch) { base = sketch; draw(sketch); }
-      // A draft needs a sketch under it, to fill the points the map has not reached yet.
       if (progress?.pass === 'map' && base && progress.done > drafted) {
         const draft = await loadDraft(base).catch(() => null);
         if (!waiting) return;
@@ -2714,7 +2334,6 @@
       tick();
       poll = setTimeout(look, 1000);
     };
-    // The server removes the sketch and the progress of the run before as it takes this one: ask a little later.
     poll = setTimeout(look, 1000);
     let finished = false, stopped = false;
     try {
@@ -2734,7 +2353,6 @@
     clearTimeout(poll);
     clearInterval(clock);
     const sketched = !!world?.sketch;
-    // A run that failed or was stopped leaves the map it found.
     if (!finished) world = old;
     $('note').textContent = world ? '' : text.noPreview;
     busy = false;
@@ -2746,7 +2364,6 @@
     $('numbers').classList.remove('stale');
     $('numbers').inert = false;
     if (finished) {
-      // A small area ends before the first look at its progress: the game's start and the map end together.
       done.push([stage === text.steps.start ? text.steps.last(run.detail) : stage, seconds()]);
       said = text.done(text.duration(seconds()));
       const work = await fetch('/preview/data/timing.json').then(r => r.ok ? r.json() : null).catch(() => null);
@@ -2756,19 +2373,15 @@
       if (stopped) said = text.stopped;
       if (sketched) { if (!world) map.width = map.height = 0; showTabs(); restProbe(); }
     }
-    // The steps stay, to see where the time went; the one that did not end is left out.
     showSteps(done, '', finished ? 1 : share());
     inRun = null;
     showButton();
-    // A run asked for while this one was under way starts now that it has stopped.
     if (queued) { const next = queued; queued = null; next(); }
   }
 
   function generate() {
     const tectonic = Object.fromEntries(Object.entries(inputs).map(([key, input]) => [key, +input.value]));
-    // An empty seed is one drawn here, so the run can be named and done again.
     const seed = $('seed').value.trim() || String(crypto.getRandomValues(new Uint32Array(1))[0] * 2 ** 20 + crypto.getRandomValues(new Uint32Array(1))[0] % 2 ** 20);
-    // Shown at once: the field is what the button compares with the run under way.
     $('seed').value = seed;
     follow(async () => {
       const reply = await fetch('/api/preview', { method: 'POST', body: JSON.stringify({ seed, samples, detail, tectonic }) });
@@ -2776,7 +2389,6 @@
       return reply.json().catch(() => null);
     }, { seed, samples, detail, values: tectonic });
   }
-  // One press is enough: the run ends a moment later, and the wait for it says so.
   function stopRun() {
     $('generate').disabled = $('stopRun').disabled = true;
     fetch('/api/preview/stop', { method: 'POST' }).catch(() => { });
@@ -2785,9 +2397,7 @@
   $('generate').addEventListener('click', () => {
     if (exporting) return;
     if (busy) {
-      // The run under way is the one on screen: the button only says so.
       if (sameAs(inRun)) return;
-      // A setting moved: the new run waits for this one to stop, then starts by itself.
       queued = generate;
       stopRun();
       return;
@@ -2795,11 +2405,6 @@
     generate();
   });
 
-  // ---------- export ----------
-
-  // Keeps a try: its settings and figures in one file, and a picture of each view, flat and in 3D, in a
-  // folder of the preview's own. The pictures show the whole map, whatever is chosen on screen; the 3D
-  // ones are taken from where the relief is looked at now.
   $('export').title = text.exportHint;
   $('export').addEventListener('click', async () => {
     if (!world || world.sketch || busy || exporting) return;
@@ -2815,14 +2420,10 @@
     trouble = said = '';
     $('status').className = '';
     $('status').textContent = text.exporting;
-    // The export says where it is in the same place as a run does, and takes the place of its steps.
     const started = Date.now(), seconds = () => Math.round((Date.now() - started) / 1000);
-    // A preview without structures has no picture of them to give.
-    // Nor does a coarser map give its level land.
     const done = [], kinds = Object.keys(text.views).filter(kind => (kind !== 'structures' || world.structures) && !(levelViews.includes(kind) && coarseMap()));
     const step = async label => {
       showSteps(done, label, done.length / (kinds.length + 1));
-      // Drawing a wide map holds the page: let it show the step first.
       await new Promise(resolve => setTimeout(resolve, 30));
     };
     let saved = '';
@@ -2842,7 +2443,6 @@
             .filter(row => row.share).sort((a, b) => kind === 'biomes' ? b.share - a.share : 0);
         done.push([text.exportStep(text.views[kind]), seconds()]);
       }
-      // The cut as it was last looked at: a whole cut as long as the area would be a thread, or wider than a picture may be.
       if (world.section && cutShown && cutCanvas.width) await send('section.png', await new Promise(resolve => cutCanvas.toBlob(resolve)));
       await step(text.exportData);
       const sameSpan = before && before.span === world.figures.span;
@@ -2863,8 +2463,6 @@
     showButton();
   });
 
-  // Where an export went, under the map, until it is closed. The page cannot open a folder itself: the
-  // server does, and only that export's own folder.
   function showSaved(name, folder) {
     const notice = document.createElement('div'), path = document.createElement('div');
     notice.className = 'saved';
@@ -2884,9 +2482,6 @@
   if (world) showWorld(); else showTabs();
   showButton();
 
-  // A window opened while the server computes joins that run: the seed, the area and the sliders are the
-  // run's, and the page waits with it. Only the window that asked holds the answer, so this one asks
-  // every second whether the run is over.
   const running = await fetch('/api/preview/run').then(r => r.json()).catch(() => null);
   if (running?.running) {
     $('seed').value = running.seed;
@@ -2906,9 +2501,6 @@
   }
   scheme.addEventListener('change', paint);
 
-  // A page that reloaded itself because its file changed (see the ping below) comes back as it was left:
-  // the values not computed yet, the view, what is chosen, the groups open. Kept for that one reload only,
-  // so a reload by hand starts fresh. A run under way keeps its own seed, area and values.
   let left = null;
   try { left = JSON.parse(sessionStorage.getItem('preview.live')); sessionStorage.removeItem('preview.live'); } catch { }
   if (left) {
@@ -2922,15 +2514,11 @@
     for (const kind in chosen) for (const id of left.chosen[kind] ?? []) chosen[kind].add(id);
     for (const key of [left.view, left.in3d ? 'relief3d' : 'flat2d']) $('tabs').querySelector(`[data-view="${key}"]`)?.click();
     if (world && !world.sketch) { showChoice(); paint(); }
-    // After the view, which moves the list.
     $('settings').scrollTop = left.scroll;
   }
 
-  // The address can ask for a state, so a capture gets any view without a click:
-  // /?view=height,relief3d&biome=minecraft:desert,minecraft:badlands, or &structure=minecraft:village_plains,surface
   const asked = new URLSearchParams(location.search);
   for (const id of (asked.get('biome') || '').split(',')) if (id) chosen.biomes.add(id);
-  // "surface" and "under" stand for every structure of that part, whatever the pack calls them.
   for (const id of (asked.get('structure') || '').split(',')) {
     const part = { surface: false, under: true }[id], s = world?.structures;
     if (part == null) { if (id) chosen.structures.add(id); }
@@ -2938,14 +2526,10 @@
   }
   if (world && chosen.biomes.size) { showChoice(); paint(); }
   for (const key of (asked.get('view') || '').split(',')) $('tabs').querySelector(`[data-view="${key}"]`)?.click();
-  // Tells a program taking a picture of the page that everything asked for is drawn.
   await drawing3d;
   await drawingCut;
   document.documentElement.dataset.ready = '1';
 
-  // The ping keeps the server alive and brings back when the page file last changed. A change seen twice
-  // running is a file whose writing is over: the window then takes the new page, and finds its state again
-  // (above). Not while a name is typed, a pointer is held or pictures are taken: it waits for the next ping.
   let pageAt = null, pageSeen = null;
   const leave = () => {
     const typing = /^(text|number)$/.test(document.activeElement?.type ?? '');
@@ -2961,7 +2545,6 @@
     location.reload();
   };
   const ping = () => fetch('/api/ping').then(r => r.json()).then(({ page }) => {
-    // A server started before this page knew of it says nothing: then nothing reloads.
     if (!page) return;
     pageAt ??= page;
     if (page !== pageAt && page === pageSeen) leave();
