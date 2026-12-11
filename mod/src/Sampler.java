@@ -61,7 +61,6 @@ final class Sampler {
 	record Grid(int samples, int step, int origin, short[] heights, Holder<Biome>[] biomes, long millis) {
 	}
 
-	// disableMobGeneration() is deprecated; it is only passed through to the copy of the settings.
 	@SuppressWarnings("deprecation")
 	static void run(MinecraftServer server, Path out, int samples, int step, int detail) throws IOException {
 		ServerLevel level = server.overworld();
@@ -202,8 +201,7 @@ final class Sampler {
 			progress.tileDone();
 		})).join();
 
-		// Row by row from west to east: the biome source starts each search from the last biome found on the
-		// thread, so where two biomes fit equally the first found wins, and another order changes a few points.
+		// The biome source starts each search from the last biome found on the thread: another order changes a few points.
 		pool.submit(() -> IntStream.range(0, samples).parallel().forEach(row -> {
 			BiomeResolver resolver = source.generator().getBiomeSource().createUncachedResolver(source.randomState());
 			int z = origin + row * step;
@@ -232,8 +230,7 @@ final class Sampler {
 			for (int iz = 0; iz < sizeZ; iz++) {
 				for (int ix = 0; ix < sizeX; ix++) {
 					int x = volume.blockX(ix), z = volume.blockZ(iz);
-					// One column at a time, as vanilla: over the whole tile the density is also computed at every
-					// interpolation corner, ten times slower.
+					// One column at a time, as vanilla: over the whole tile the density would also be computed at every interpolation corner, ten times slower.
 					DensityVolume column = new DensityVolume(1, noise.height(), 1, x, noise.minY(), z);
 					int ground = level.getMinY();
 					try (ScopedDensityBuffer density = finalDensity.sampleVolume(column)) {
