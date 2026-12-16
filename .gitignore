@@ -1,22 +1,13 @@
-# Downloaded tools, the default work folder of the throwaway server, exports
 run/
-
-# Gradle / Fabric Loom
 .gradle/
 build/
 *.launch
-
-# IDEs
 .idea/
 *.iml
 .vscode/
 .settings/
 .classpath
 .project
-
-# OS
 Thumbs.db
 .DS_Store
-
-# The Rust driver's build output
 driver/target/
