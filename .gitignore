@@ -1,13 +1,4 @@
 run/
 .gradle/
 build/
-*.launch
-.idea/
-*.iml
-.vscode/
-.settings/
-.classpath
-.project
-Thumbs.db
-.DS_Store
 driver/target/
