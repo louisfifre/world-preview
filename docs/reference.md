@@ -1,6 +1,6 @@
 # world-preview: reference
 
-What the engine asks the generator, what it needs, how to run it, the files it writes, its timings and its limits.
+What the engine asks the generator, what it needs, how to run it, the files it writes and its limits.
 
 ## What it asks the generator
 
@@ -67,26 +67,6 @@ The grid: `samples` points a side, `step` blocks apart, the first point (north-w
 | `run.json` | At the end, written by the driver | `{ seed, tectonic }`: what the run was asked, a switch as 1 or 0. |
 
 [setup.md](setup.md) tells how each pass is made and what each file leaves out.
-
-## Timings
-
-Measured on the machine it was written on (2026-11-11, 8 threads used of 16, since raised to 12), on a seed whose small world folder already existed:
-
-| Area | First sketch | Finer sketches | Full map |
-| --- | --- | --- | --- |
-| 4096 blocks | 12 s | | 17 s |
-| 8192 blocks (default) | 12 s | 15 s | 35 s |
-| 16384 blocks | 15 s | 27 s | 1 min 40 s |
-| 32768 blocks | 11 s | 23 s, 1 min 6 s | 5 min 50 s |
-
-A coarser detail, measured on the same machine on 2026-11-13 (seed cap-1):
-
-| Area | A point every 64 blocks | A point every 32 blocks |
-| --- | --- | --- |
-| 8192 blocks | 16 s | 19 s |
-| 65536 blocks | 57 s (125 biomes of 140) | 3 min 26 s (126 of 140) |
-
-Most of the first sketch's wait is the server start. A seed run for the first time took about 10 seconds more, once. The first run of all also downloads the game's server and builds the mod: a few minutes.
 
 ## Limits
 

@@ -29,7 +29,7 @@ driver/target/release/world-preview.exe --pack C:\Code\my-pack --dir C:\Code\pre
 
 The engine runs a Minecraft server, so the first run stops and asks you to accept Minecraft's EULA yourself.
 
-[docs/reference.md](docs/reference.md) holds every option, the format of each file, the timings and the limits. [docs/setup.md](docs/setup.md) tells how a run works.
+[docs/reference.md](docs/reference.md) holds every option, the format of each file and the limits. [docs/setup.md](docs/setup.md) tells how a run works.
 
 ## Licence
 
