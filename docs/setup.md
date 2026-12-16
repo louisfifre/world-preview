@@ -1,6 +1,6 @@
 # How it works
 
-What a run does, pass by pass, and what each file of the out folder leaves out. The README covers running it and lists the files.
+What a run does, pass by pass, and what each file of the out folder leaves out. [reference.md](reference.md) covers running it and lists the files.
 
 ## A run
 
